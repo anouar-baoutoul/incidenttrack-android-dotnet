@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+Projet : Gestion des incidents
+Fichier : development_network.xml
+Description : Configuration réseau de développement
+Responsable(s) :
+- Baoutoul Anouar
+-->
+<network-security-config>
+    <domain-config cleartextTrafficPermitted="true">
+        <domain>10.0.2.2</domain>
+    </domain-config>
+</network-security-config>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+Projet : Gestion des incidents
+Fichier : AndroidManifest.xml
+Description : Configuration réseau de développement
+Responsable(s) :
+- Baoutoul Anouar
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application android:networkSecurityConfig="@xml/development_network"/>
+</manifest>

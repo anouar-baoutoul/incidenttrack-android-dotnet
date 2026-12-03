@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true" android:background="@color/paper">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="20dp">
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/report"
+            style="@style/Text.PageTitle" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp"
+            android:layout_marginBottom="16dp" android:text="@string/report_intro" style="@style/Text.PageSubtitle" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:background="@drawable/bg_card" android:padding="18dp">
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/section_description" style="@style/Text.SectionTitle" />
+            <EditText android:id="@+id/description" style="@style/Field.Input" android:layout_width="match_parent" android:layout_height="112dp"
+                android:layout_marginTop="10dp" android:gravity="top|start" android:hint="@string/report_description_hint" android:inputType="textCapSentences|textMultiLine" android:maxLength="1000" />
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="18dp"
+                android:text="@string/section_location" style="@style/Text.SectionTitle" />
+            <EditText android:id="@+id/location" style="@style/Field.Input" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="10dp" android:hint="@string/report_location_hint" android:inputType="textCapSentences" android:maxLength="200" />
+            <Button android:id="@+id/gps" style="@style/Button.Secondary" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="@string/gps" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14dp"
+            android:orientation="vertical" android:background="@drawable/bg_card" android:padding="18dp">
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/section_classification" style="@style/Text.SectionTitle" />
+            <TextView android:id="@+id/category_label" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="12dp" android:text="@string/category" android:labelFor="@+id/category" android:textColor="@color/muted" android:textSize="13sp" />
+            <Spinner android:id="@+id/category" android:layout_width="match_parent" android:layout_height="52dp"
+                android:layout_marginTop="5dp" android:background="@drawable/bg_input" android:paddingStart="12dp" android:paddingEnd="12dp" android:entries="@array/categories" />
+            <TextView android:id="@+id/priority_label" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="12dp" android:text="@string/priority" android:labelFor="@+id/priority" android:textColor="@color/muted" android:textSize="13sp" />
+            <Spinner android:id="@+id/priority" android:layout_width="match_parent" android:layout_height="52dp"
+                android:layout_marginTop="5dp" android:background="@drawable/bg_input" android:paddingStart="12dp" android:paddingEnd="12dp" android:entries="@array/priorites" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14dp"
+            android:orientation="vertical" android:background="@drawable/bg_card" android:padding="18dp">
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/section_attachments" style="@style/Text.SectionTitle" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="8dp">
+                <Button android:id="@+id/photo" style="@style/Button.Secondary" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginEnd="5dp" android:text="@string/photo" />
+                <Button android:id="@+id/camera" style="@style/Button.Secondary" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="5dp" android:text="@string/camera" />
+            </LinearLayout>
+            <ImageView android:id="@+id/preview" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="10dp" android:adjustViewBounds="true" android:maxHeight="220dp" android:visibility="gone" android:contentDescription="@string/photo" />
+        </LinearLayout>
+        <Button android:id="@+id/send" style="@style/Button.Primary" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginTop="16dp" android:text="@string/send" />
+        <TextView android:id="@+id/info" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="10dp" android:background="@drawable/panneau" android:textColor="@color/ink" android:textSize="13sp" />
+        <View android:layout_width="match_parent" android:layout_height="12dp" />
+    </LinearLayout>
+</ScrollView>
