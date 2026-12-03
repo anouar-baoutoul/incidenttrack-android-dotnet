@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+Projet : Gestion des incidents
+Fichier : AndroidManifest.xml
+Description : Permissions et navigation des neuf activités
+Responsable(s) :
+- Baoutoul Anouar
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
+    <application android:allowBackup="false" android:theme="@style/IncidentsTheme" android:label="@string/app_name">
+        <activity android:name=".ConnexionActivity" android:label="@string/login" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity>
+        <activity android:name=".MainActivity" android:label="@string/main" android:exported="false"/>
+        <activity android:name=".SignalementActivity" android:label="@string/report" android:exported="false"/>
+        <activity android:name=".DetailIncidentActivity" android:label="@string/detail" android:exported="false"/>
+        <activity android:name=".AdministrationActivity" android:label="@string/admin" android:exported="false"/>
+        <activity android:name=".InterventionsActivity" android:label="@string/tech" android:exported="false"/>
+        <activity android:name=".StatistiquesActivity" android:label="@string/stats" android:exported="false"/>
+        <activity android:name=".CarteIncidentsActivity" android:label="@string/map" android:exported="false"/>
+        <activity android:name=".NotificationsActivity" android:label="@string/notifications" android:exported="false"/>
+    </application>
+</manifest>

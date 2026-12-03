@@ -1,0 +1,160 @@
+@startuml 01-contexte
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 15
+skinparam backgroundColor #FFFFFF
+skinparam ArrowColor #31576D
+skinparam defaultFontColor #183746
+skinparam defaultBackgroundColor #EAF5F3
+skinparam defaultBorderColor #38716E
+title Qui intervient sur un incident ?
+actor Citoyen as C
+actor Administrateur as A
+actor Technicien as T
+rectangle "Gestion des incidents\nProfils de démonstration Android" as M
+C --> M : Signaler et suivre
+A --> M : Valider, refuser, affecter\net consulter les statistiques
+T --> M : Démarrer et résoudre\nune intervention
+@enduml
+
+@startuml 02-architecture
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 15
+skinparam backgroundColor #FFFFFF
+skinparam ArrowColor #31576D
+skinparam defaultFontColor #183746
+skinparam defaultBackgroundColor #EAF5F3
+skinparam defaultBorderColor #38716E
+title Où sont enregistrés les signalements ?
+rectangle "Application Android · Java et XML" {
+rectangle "Choix du mode" as M
+rectangle "Profils locaux\nDemo.java" as D
+rectangle "Client HTTP\nIncidentApi.java" as H
+}
+database "SQLite sur Android\nincidents-demo.db" as L
+rectangle "API ASP.NET Core" as A
+database "SQLite sur le PC\nincidents.db" as S
+M --> D : Démonstration
+M --> H : Serveur .NET
+D --> L : Lecture et écriture
+H --> A : HTTP / JSON
+A --> S : Microsoft.Data.Sqlite
+@enduml
+
+@startuml 03-serveur
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 15
+skinparam backgroundColor #FFFFFF
+skinparam ArrowColor #31576D
+skinparam defaultFontColor #183746
+skinparam defaultBackgroundColor #EAF5F3
+skinparam defaultBorderColor #38716E
+title Comment le serveur traite-t-il une demande ?
+rectangle "Client Android" as C
+package "API ASP.NET Core" {
+rectangle "Program.cs\nRoutes /api/incidents" as R
+rectangle "Créer\nValider la saisie" as P
+rectangle "Consulter\nListe ou détail par identifiant" as G
+rectangle "IncidentRepository.cs\nRequêtes SQL paramétrées" as D
+}
+database "App_Data/incidents.db\nTable incidents" as B
+C --> R : Requête HTTP
+R --> P : POST
+R --> G : GET
+P --> D : CreerAsync
+G --> D : ListerAsync / LireAsync
+D --> B : INSERT / SELECT
+@enduml
+
+@startuml 04-affectation
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 15
+skinparam backgroundColor #FFFFFF
+skinparam ArrowColor #31576D
+skinparam defaultFontColor #183746
+skinparam defaultBackgroundColor #EAF5F3
+skinparam defaultBorderColor #38716E
+title Comment affecter un incident validé ?
+actor Administrateur as A
+participant "Fiche de l’incident" as F
+participant "Demo.java" as D
+database "SQLite Android" as B
+A -> F : Ouvrir un incident validé
+A -> F : Appuyer sur Affecter et confirmer
+F -> D : transition(incident, « Assigné »)
+D -> D : Modifier l’état et ajouter l’événement
+F -> D : save()
+D -> B : Mettre à jour si le contenu initial correspond
+alt Une ligne mise à jour
+B --> D : Écriture validée
+D --> F : Enregistrement terminé
+F --> A : Afficher la fiche actualisée
+else Le contenu a changé
+B --> D : Aucune ligne mise à jour
+D --> F : Conflit, transaction annulée
+F --> A : Actualiser la fiche et signaler l’échec
+end
+@enduml
+
+@startuml 05-etats
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 15
+skinparam backgroundColor #FFFFFF
+skinparam ArrowColor #31576D
+skinparam defaultFontColor #183746
+skinparam defaultBackgroundColor #EAF5F3
+skinparam defaultBorderColor #38716E
+title Quel parcours suit un signalement local ?
+state "Signalé" as S
+state "Validé" as V
+state "Refusé" as F
+state "Assigné" as A
+state "En cours" as C
+state "Résolu" as R
+[*] --> S : Le citoyen signale
+S --> V : L’administrateur valide
+S --> F : L’administrateur refuse
+V --> A : L’administrateur affecte
+A --> C : Le technicien démarre
+C --> R : Le technicien résout
+R --> [*]
+F --> [*]
+@enduml
+
+@startuml 06-deploiement
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 15
+skinparam backgroundColor #FFFFFF
+skinparam ArrowColor #31576D
+skinparam defaultFontColor #183746
+skinparam defaultBackgroundColor #EAF5F3
+skinparam defaultBorderColor #38716E
+title Où tourne chaque partie pendant la démonstration ?
+node "Émulateur Android" {
+rectangle "Application · variante debug" as E
+database "incidents-demo.db" as L
+E --> L : Mode local
+}
+node "PC de développement" {
+rectangle "ASP.NET Core\nlocalhost:5081" as A
+database "App_Data/incidents.db" as B
+A --> B : Accès au fichier
+}
+E --> A : Mode serveur\nHTTP vers 10.0.2.2:5081
+node "Téléphone Android · démonstration autonome" {
+rectangle "Application installée" as T
+database "incidents-demo.db" as P
+T --> P : Mode local
+}
+@enduml

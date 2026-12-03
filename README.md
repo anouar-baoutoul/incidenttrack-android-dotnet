@@ -17,6 +17,34 @@ L’application est développée en **Java**, avec des interfaces **XML**. L’�
 
 Les profils locaux partagent les données du téléphone. Pour enregistrer un signalement sur le PC, choisir **Serveur .NET** avant de le créer.
 
+## Diagrammes du projet
+
+### 1. Acteurs et rôles
+
+![Acteurs et rôles](docs/architecture/01-contexte.svg)
+
+### 2. Architecture Android, .NET et SQLite
+
+![Architecture Android, .NET et SQLite](docs/architecture/02-architecture.svg)
+
+### 3. Composants du serveur ASP.NET Core
+
+![Composants du serveur ASP.NET Core](docs/architecture/03-serveur.svg)
+
+### 4. Affectation d’un incident
+
+![Affectation d’un incident](docs/architecture/04-affectation.svg)
+
+### 5. Cycle de vie d’un incident
+
+![Cycle de vie d’un incident](docs/architecture/05-etats.svg)
+
+### 6. Déploiement sur téléphone et émulateur
+
+![Déploiement sur téléphone et émulateur](docs/architecture/06-deploiement.svg)
+
+[Consulter les explications et les sources des diagrammes](docs/architecture/README.md)
+
 ## Démonstration en classe
 
 1. Choisir **Citoyen** et déclarer « Lampe en panne », en salle B12. Sélectionner une catégorie et une urgence, ajouter une photo si nécessaire, puis confirmer l’envoi.
@@ -31,16 +59,15 @@ Le parcours local suit les états **Signalé → Validé → Assigné → En cou
 
 ### Android et SQLite local
 
-Ouvrir le dossier [mobile-android](mobile-android/) dans Android Studio, installer le **SDK Android 37** et laisser Gradle synchroniser le projet. Sélectionner un émulateur ou un appareil sous **Android 7.0 (API 24)** ou version ultérieure, puis cliquer sur **Run ▶**. La première ouverture d’un profil local initialise sa base SQLite.
+Ouvrir la racine du dépôt, contenant `settings.gradle`, dans Android Studio, installer le **SDK Android 37** et laisser Gradle synchroniser le projet. Sélectionner un émulateur ou un appareil sous **Android 7.0 (API 24)** ou version ultérieure, puis cliquer sur **Run ▶**. La première ouverture d’un profil local initialise sa base SQLite.
 
 Pour produire l’APK depuis PowerShell, à la racine du dépôt :
 
 ```powershell
-cd mobile-android
 .\gradlew.bat assembleDebug
 ```
 
-L’APK généré se trouve dans `mobile-android/app/build/outputs/apk/debug/app-debug.apk`.
+L’APK généré se trouve dans `app/build/outputs/apk/debug/app-debug.apk`.
 
 ### Android avec le serveur ASP.NET Core
 
@@ -60,6 +87,7 @@ Sur le PC, ouvrir [la liste des incidents](http://localhost:5081/api/incidents).
 | GET | `/api/incidents` | Lister les incidents |
 | GET | `/api/incidents/{id}` | Consulter un incident |
 | POST | `/api/incidents` | Enregistrer un signalement |
+| PUT | `/api/incidents/{id}/etat` | Modifier l’état d’un incident (route serveur de Yassine, pas encore appelée par le client Android) |
 
 ## Notions Android mises en pratique
 
@@ -70,15 +98,15 @@ Sur le PC, ouvrir [la liste des incidents](http://localhost:5081/api/incidents).
 
 ## Équipe et contributions
 
-Chaque fichier Java ou XML porte un en-tête indiquant son rôle et son responsable.
+Les fichiers Java et certains fichiers XML portent un en-tête indiquant leur rôle et leur responsable. Les layouts sont associés aux activités correspondantes ; les styles, couleurs, drawable et fichiers de configuration sont communs.
 
-| Étudiant | Responsabilités | Fichiers Android | Branche prévue |
-|---|---|---:|---|
-| Anouar Baoutoul | Accueil, signalement, carte et client HTTP. Routes de l’API côté .NET. | 10 | `anouar` |
-| Adam Talibi | Choix du profil, liste, détail et stockage SQLite sur Android et côté serveur. | 10 | `adam` |
-| Yassine Mguadda | Administration, interventions, notifications, statistiques et navigation commune. | 10 | `yassine` |
+| Étudiant | Responsabilités | Branche prévue |
+|---|---|---|
+| Anouar Baoutoul | Accueil, signalement, carte et client HTTP. Routes de l’API côté .NET. | `anouar` |
+| Adam Talibi | Choix du profil, liste, détail et stockage SQLite sur Android et côté serveur. | `adam` |
+| Yassine Mguadda | Administration, interventions, notifications, statistiques et navigation commune. Route .NET de changement d’état et ses ajouts dans les fichiers partagés. | `yassine` |
 
-Chaque membre publie sa contribution depuis son compte GitHub sur sa branche, puis ouvre une pull request vers `main`.
+Chaque membre publie sa contribution depuis son compte GitHub sur sa branche, puis ouvre une pull request vers `anouar-coding`, la branche d’intégration actuellement présente sur GitHub. Le [guide de publication par membre](docs/PUBLICATION-GIT.md) fournit les commandes PowerShell et explique l’ordre des fusions pour Android et .NET.
 
 ## État des vérifications
 
