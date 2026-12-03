@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true" android:background="@color/paper">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="22dp">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical"
+            android:background="@drawable/bg_hero" android:padding="24dp">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/brand"
+                android:textColor="#B8E8DE" android:textSize="12sp" android:textStyle="bold" android:letterSpacing="0.08" />
+            <TextView android:id="@+id/intro" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="18dp" android:text="@string/welcome_heading" android:textColor="@color/surface" android:textSize="28sp" android:textStyle="bold" />
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp"
+                android:text="@string/welcome_subtitle" android:textColor="#E0F2EF" android:textSize="15sp" />
+        </LinearLayout>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="24dp"
+            android:text="@string/choose_space" style="@style/Text.SectionTitle" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="5dp"
+            android:text="@string/demo" style="@style/Text.PageSubtitle" />
+        <Button android:id="@+id/citizen" style="@style/Button.Primary" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginTop="18dp" android:text="@string/citizen" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="-2dp"
+            android:paddingStart="8dp" android:text="@string/citizen_hint" style="@style/Text.PageSubtitle" />
+        <Button android:id="@+id/manager" style="@style/Button.Secondary" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginTop="14dp" android:text="@string/manager" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="-2dp"
+            android:paddingStart="8dp" android:text="@string/manager_hint" style="@style/Text.PageSubtitle" />
+        <Button android:id="@+id/technician" style="@style/Button.Secondary" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginTop="14dp" android:text="@string/technician" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="-2dp"
+            android:paddingStart="8dp" android:text="@string/technician_hint" style="@style/Text.PageSubtitle" />
+        <Button android:id="@+id/live" style="@style/Button.Secondary" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginTop="22dp" android:text="@string/live" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="-2dp"
+            android:paddingStart="8dp" android:text="@string/live_hint" style="@style/Text.PageSubtitle" />
+    </LinearLayout>
+</ScrollView>

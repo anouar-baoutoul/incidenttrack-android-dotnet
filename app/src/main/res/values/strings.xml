@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+Projet : Gestion des incidents
+Fichier : strings.xml
+Description : Libellés des écrans et des actions
+Responsable(s) :
+- Talibi Adam
+-->
+<resources>
+  <string name="app_name">Incidents </string>
+  <string name="main">Mes signalements</string>
+  <string name="report">Signaler un incident</string>
+  <string name="detail">Fiche incident</string>
+  <string name="login">Choisir un espace</string>
+  <string name="admin">Administration</string>
+  <string name="tech">Mes interventions</string>
+  <string name="stats">Statistiques</string>
+  <string name="map">Carte des incidents</string>
+  <string name="notifications">Suivi des changements</string>
+  <string name="demo">Démonstration du groupe </string>
+  <string name="live">Serveur .NET</string>
+  <string name="citizen">Citoyen · démonstration</string>
+  <string name="manager">Administrateur · démonstration</string>
+  <string name="technician">Technicien · démonstration</string>
+  <string name="refresh">Actualiser</string>
+  <string name="back">Retour</string>
+  <string name="options">Options</string>
+  <string name="change">Changer d’espace</string>
+  <string name="description">Description</string>
+  <string name="location">Localisation</string>
+  <string name="category">Catégorie</string>
+  <string name="priority">Urgence</string>
+  <string name="send">Envoyer</string>
+  <string name="confirm">Confirmer le signalement ?</string>
+  <string name="cancel">Annuler</string>
+  <string name="required">Champ obligatoire</string>
+  <string name="loading">Chargement…</string>
+  <string name="empty">Aucun incident dans cette liste.</string>
+  <string name="failure">Opération non confirmée. Vérifiez le serveur et actualisez la liste.</string>
+  <string name="source_live">Données du serveur .NET</string>
+  <string name="source_demo">Données fictives sur cet appareil</string>
+  <string name="gps">Utiliser ma position</string>
+  <string name="photo">Choisir une photo</string>
+  <string name="camera">Prendre une photo</string>
+  <string name="no_gps">Position indisponible. Saisissez le lieu manuellement.</string>
+  <string name="history">Historique</string>
+  <string name="validate">Valider</string>
+  <string name="reject">Refuser</string>
+  <string name="assign">Affecter au technicien de démonstration</string>
+  <string name="start">Démarrer</string>
+  <string name="resolve">Marquer comme résolu</string>
+  <string name="action_confirm">Confirmer cette modification ?</string>
+  <string name="confirm_other">Confirmer cet incident</string>
+  <string name="rate">Évaluer la réparation</string>
+  <string name="before">Photo avant</string>
+  <string name="after">Photo après</string>
+  <string name="metric">Résolus : %1$d / %2$d\nDélai moyen de résolution : %3$s\n\nSignalements par lieu\n%4$s</string>
+  <string name="hours">%1$.1f h</string>
+  <string name="none">—</string>
+  <string name="grade">Note sur 5</string>
+  <string name="waiting">Recherche de position…</string>
+  <string name="details_format">%1$s\n%2$s\n\n%3$s · %4$s\n%5$s\n\n%6$s\n%7$s\n\nConfirmations : %8$d</string>
+  <string name="photo_error">Image indisponible</string>
+  <string name="fallback">Non renseigné</string>
+  <string name="zones">Lieux</string>
+  <string name="saved">Signalement enregistré</string>
+  <string name="other">Autre</string>
+  <string name="signal">Signalé</string>
+  <string name="valid">Validé</string>
+  <string name="assigned">Assigné</string>
+  <string name="working">En cours</string>
+  <string name="resolved">Résolu</string>
+  <string name="refused">Refusé</string>
+  <string-array name="categories">
+    <item>Voirie</item>
+    <item>Éclairage public</item>
+    <item>Déchets</item>
+    <item>Fuite d’eau</item>
+    <item>Autre</item>
+  </string-array>
+  <string-array name="priorites">
+    <item>Faible</item>
+    <item>Moyenne</item>
+    <item>Élevée</item>
+  </string-array>
+  <string name="filtre_urgence">Filtrer par urgence</string>
+  <string name="toutes_urgences">Toutes les urgences</string>
+  <string name="resultat_filtre">Urgence %1$s · Incidents affichés : %2$d</string>
+  <string name="resume_ligne">%1$s · %2$s · %3$s</string>
+  <string name="brand">INCIDENTS </string>
+  <string name="welcome_heading">Signaler et suivre les incidents</string>
+  <string name="welcome_subtitle">Une application simple pour transmettre un problème et suivre son traitement.</string>
+  <string name="choose_space">Choisissez votre espace</string>
+  <string name="citizen_hint">Créer et suivre vos signalements</string>
+  <string name="manager_hint">Consulter et traiter les demandes</string>
+  <string name="technician_hint">Voir les interventions affectées</string>
+  <string name="live_hint">Se connecter à l’API du projet</string>
+  <string name="home_eyebrow">ESPACE CITOYEN</string>
+  <string name="home_title">Bonjour et bienvenue</string>
+  <string name="home_subtitle">Suivez les incidents près de chez vous.</string>
+  <string name="recent_incidents">Incidents récents</string>
+  <string name="report_intro">Décrivez le problème et indiquez où il se trouve. Les champs obligatoires doivent être remplis.</string>
+  <string name="section_description">À propos de l’incident</string>
+  <string name="section_location">Lieu de l’incident</string>
+  <string name="section_classification">Classification</string>
+  <string name="section_attachments">Photos (facultatif)</string>
+  <string name="report_description_hint">Ex. : un lampadaire est en panne…</string>
+  <string name="report_location_hint">Adresse, rue ou quartier</string>
+  <string name="admin_intro">Signalements à examiner et à orienter.</string>
+  <string name="tech_intro">Retrouvez les interventions qui vous sont affectées.</string>
+  <string name="notifications_intro">Consultez les dernières mises à jour de vos signalements.</string>
+  <string name="empty_title">Aucun incident à afficher</string>
+  <string name="back_to_list">Retour à la liste</string>
+  <string name="map_intro">Incidents géolocalisés sur la carte</string>
+  <string name="stats_intro">Vue d’ensemble de l’activité</string>
+</resources>
