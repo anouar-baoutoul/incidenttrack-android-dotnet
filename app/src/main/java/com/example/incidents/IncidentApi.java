@@ -98,6 +98,10 @@ final class IncidentApi {
     void affecter(String id,String tech) throws Exception {requete("/"+android.net.Uri.encode(id)+"/affectation","PUT",new JSONObject().put("technicienId",tech));}
     JSONArray historique(String id) throws Exception {return new JSONArray(requete("/"+android.net.Uri.encode(id)+"/historique","GET",null));}
     JSONArray notifications() throws Exception {return new JSONArray(appel(host+"/api/notifications","GET",null,true));}
+    JSONArray gestionTechniciens() throws Exception {return new JSONArray(appel(host+"/api/gestion/techniciens/","GET",null,true));}
+    void activerTechnicien(String id,boolean actif) throws Exception {appel(host+"/api/gestion/techniciens/"+android.net.Uri.encode(id)+"/actif","PUT",new JSONObject().put("actif",actif),true);}
+    void resetTechnicien(String id,String pass) throws Exception {appel(host+"/api/gestion/techniciens/"+android.net.Uri.encode(id)+"/mot-de-passe","PUT",new JSONObject().put("password",pass),true);}
+    JSONObject statistiques() throws Exception {return new JSONObject(appel(host+"/api/statistiques","GET",null,true));}
     private String requete(String chemin,String methode,JSONObject corps) throws IOException {return appel(urlApi+chemin,methode,corps,true);}
     private String appel(String url,String methode,JSONObject corps,boolean protege) throws IOException {
         Session courant=session;
