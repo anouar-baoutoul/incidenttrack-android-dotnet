@@ -1,10 +1,15 @@
-<?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent"
-    android:orientation="vertical" android:padding="20dp" android:background="@color/paper">
-    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/stats" style="@style/Text.PageTitle" />
-    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="5dp" android:text="@string/stats_intro" style="@style/Text.PageSubtitle" />
-    <TextView android:id="@+id/info" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="18dp"
-        android:background="@drawable/bg_card" android:textColor="@color/ink" android:textSize="16sp" android:lineSpacingExtra="5dp" />
-    <Button android:id="@+id/back" style="@style/Button.Secondary" android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:layout_marginTop="14dp" android:text="@string/back" />
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true" android:background="#F4F7F8">
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp">
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="18dp" android:background="@drawable/it_dash_admin">
+<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="STATISTIQUES" android:textSize="11sp" android:textColor="#FFFFFF" android:letterSpacing="0.08" android:textStyle="bold"/>
+<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Activité du serveur" android:textSize="24sp" android:textColor="#FFFFFF" android:textStyle="bold" android:layout_marginTop="6dp"/>
 </LinearLayout>
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:background="@drawable/it_card_surface" android:layout_marginTop="12dp" android:padding="16dp">
+<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Taux de résolution" android:textSize="14sp" android:textColor="#475569" />
+<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="—" android:textSize="23sp" android:textColor="#6D28D9" android:id="@+id/it_rate" android:textStyle="bold" android:layout_marginTop="6dp"/>
+<ProgressBar android:id="@+id/it_rate_bar" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="100" android:progressTint="#6D28D9" android:layout_marginTop="8dp"/>
+</LinearLayout>
+<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Chargement…" android:textSize="15sp" android:textColor="#172B38" android:id="@+id/info" android:background="@drawable/it_card_surface" android:padding="16dp" android:layout_marginTop="12dp" android:lineSpacingExtra="4dp"/>
+<Button android:id="@+id/refresh" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:text="@string/refresh" android:textAllCaps="false" android:textColor="#FFFFFF" android:background="@drawable/it_dash_button_admin" android:backgroundTint="@null" android:stateListAnimator="@null" android:padding="12dp" android:layout_marginTop="12dp"/>
+<Button android:id="@+id/back" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:text="@string/back" android:textAllCaps="false" android:textColor="#172B38" android:background="@drawable/it_card_click" android:backgroundTint="@null" android:stateListAnimator="@null" android:padding="12dp" android:layout_marginTop="8dp"/>
+</LinearLayout></ScrollView>

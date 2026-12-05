@@ -1,35 +1,50 @@
-<?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true" android:background="@color/paper">
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="22dp">
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical"
-            android:background="@drawable/bg_hero" android:padding="24dp">
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/brand"
-                android:textColor="#B8E8DE" android:textSize="12sp" android:textStyle="bold" android:letterSpacing="0.08" />
-            <TextView android:id="@+id/intro" android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:layout_marginTop="18dp" android:text="@string/welcome_heading" android:textColor="@color/surface" android:textSize="28sp" android:textStyle="bold" />
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp"
-                android:text="@string/welcome_subtitle" android:textColor="#E0F2EF" android:textSize="15sp" />
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true" android:background="#F4F7F8" android:clipToPadding="false">
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingStart="20dp" android:paddingEnd="20dp" android:paddingTop="22dp" android:paddingBottom="20dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="20dp" android:background="@drawable/it_hero_surface">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+            <ImageView android:layout_width="42dp" android:layout_height="42dp" android:padding="9dp" android:background="@drawable/it_hero_chip" android:src="@drawable/it_ic_logo" android:importantForAccessibility="no"/>
+            <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:text="@string/it_home_text_1" android:textColor="#FFFFFF" android:textSize="13sp" android:letterSpacing="0.06" android:fontFamily="sans-serif-medium" android:layout_weight="1"/>
         </LinearLayout>
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="24dp"
-            android:text="@string/choose_space" style="@style/Text.SectionTitle" />
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="5dp"
-            android:text="@string/demo" style="@style/Text.PageSubtitle" />
-        <Button android:id="@+id/citizen" style="@style/Button.Primary" android:layout_width="match_parent"
-            android:layout_height="wrap_content" android:layout_marginTop="18dp" android:text="@string/citizen" />
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="-2dp"
-            android:paddingStart="8dp" android:text="@string/citizen_hint" style="@style/Text.PageSubtitle" />
-        <Button android:id="@+id/manager" style="@style/Button.Secondary" android:layout_width="match_parent"
-            android:layout_height="wrap_content" android:layout_marginTop="14dp" android:text="@string/manager" />
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="-2dp"
-            android:paddingStart="8dp" android:text="@string/manager_hint" style="@style/Text.PageSubtitle" />
-        <Button android:id="@+id/technician" style="@style/Button.Secondary" android:layout_width="match_parent"
-            android:layout_height="wrap_content" android:layout_marginTop="14dp" android:text="@string/technician" />
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="-2dp"
-            android:paddingStart="8dp" android:text="@string/technician_hint" style="@style/Text.PageSubtitle" />
-        <Button android:id="@+id/live" style="@style/Button.Secondary" android:layout_width="match_parent"
-            android:layout_height="wrap_content" android:layout_marginTop="22dp" android:text="@string/live" />
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="-2dp"
-            android:paddingStart="8dp" android:text="@string/live_hint" style="@style/Text.PageSubtitle" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="20dp" android:text="@string/it_home_text_2" android:textColor="#FFFFFF" android:textSize="28sp" android:fontFamily="sans-serif-medium" android:lineSpacingExtra="0dp"/>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:text="@string/it_home_text_3" android:textColor="#D7E8E8" android:textSize="14sp" android:lineSpacingExtra="2dp"/>
     </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:padding="14dp" android:layout_marginTop="14dp" android:background="@drawable/it_mode_surface">
+        <ImageView android:layout_width="40dp" android:layout_height="40dp" android:padding="9dp" android:src="@drawable/it_ic_database" android:background="@drawable/it_icon_mode" android:importantForAccessibility="no"/>
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="12dp" android:orientation="vertical">
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/it_switch_title" android:textColor="#172B38" android:fontFamily="sans-serif-medium" android:textSize="15sp"/>
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/it_switch_hint" android:textColor="#526674" android:textSize="12sp" android:layout_marginTop="3dp"/>
+        </LinearLayout>
+        <ImageButton android:id="@+id/server_settings" android:layout_width="48dp" android:layout_height="48dp" android:layout_marginStart="8dp" android:background="?android:attr/selectableItemBackgroundBorderless" android:padding="11dp" android:src="@drawable/it_ic_server_settings" android:scaleType="fitCenter" android:contentDescription="@string/it_settings"/>
+    </LinearLayout>
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="25dp" android:text="@string/it_home_text_4" android:textColor="#172B38" android:textSize="22sp" android:fontFamily="sans-serif-medium"/>
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="@string/it_home_text_5" android:textColor="#475569" android:textSize="14sp"/>
+    <LinearLayout android:id="@+id/citizen" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="94dp" android:layout_marginTop="10dp" android:orientation="horizontal" android:gravity="center_vertical" android:padding="14dp" android:background="@drawable/it_card_click" android:clickable="true" android:focusable="true" android:contentDescription="@string/it_home_text_6">
+        <ImageView android:layout_width="52dp" android:layout_height="52dp" android:background="@drawable/it_icon_citizen" android:padding="13dp" android:src="@drawable/it_ic_citizen" android:importantForAccessibility="no"/>
+        <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:layout_marginStart="14dp" android:orientation="vertical" android:importantForAccessibility="noHideDescendants">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/it_home_text_7" android:textColor="#475569" android:textSize="11sp" android:letterSpacing="0.08" android:fontFamily="sans-serif-medium"/>
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/it_home_text_8" android:textColor="#172B38" android:textSize="19sp" android:fontFamily="sans-serif-medium" android:layout_marginTop="2dp"/>
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/it_home_text_9" android:textColor="#475569" android:textSize="14sp" android:layout_marginTop="3dp"/>
+        </LinearLayout>
+        <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/it_ic_arrow" android:importantForAccessibility="no"/>
+    </LinearLayout>
+    <LinearLayout android:id="@+id/manager" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="94dp" android:layout_marginTop="10dp" android:orientation="horizontal" android:gravity="center_vertical" android:padding="14dp" android:background="@drawable/it_card_click" android:clickable="true" android:focusable="true" android:contentDescription="@string/it_home_text_10">
+        <ImageView android:layout_width="52dp" android:layout_height="52dp" android:background="@drawable/it_icon_admin" android:padding="13dp" android:src="@drawable/it_ic_admin" android:importantForAccessibility="no"/>
+        <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:layout_marginStart="14dp" android:orientation="vertical" android:importantForAccessibility="noHideDescendants">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/it_home_text_11" android:textColor="#475569" android:textSize="11sp" android:letterSpacing="0.08" android:fontFamily="sans-serif-medium"/>
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/it_home_text_12" android:textColor="#172B38" android:textSize="19sp" android:fontFamily="sans-serif-medium" android:layout_marginTop="2dp"/>
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/it_home_text_13" android:textColor="#475569" android:textSize="14sp" android:layout_marginTop="3dp"/>
+        </LinearLayout>
+        <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/it_ic_arrow" android:importantForAccessibility="no"/>
+    </LinearLayout>
+    <LinearLayout android:id="@+id/technician" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="94dp" android:layout_marginTop="10dp" android:orientation="horizontal" android:gravity="center_vertical" android:padding="14dp" android:background="@drawable/it_card_click" android:clickable="true" android:focusable="true" android:contentDescription="@string/it_home_text_14">
+        <ImageView android:layout_width="52dp" android:layout_height="52dp" android:background="@drawable/it_icon_tech" android:padding="13dp" android:src="@drawable/it_ic_tech" android:importantForAccessibility="no"/>
+        <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:layout_marginStart="14dp" android:orientation="vertical" android:importantForAccessibility="noHideDescendants">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/it_home_text_15" android:textColor="#475569" android:textSize="11sp" android:letterSpacing="0.08" android:fontFamily="sans-serif-medium"/>
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/it_home_text_16" android:textColor="#172B38" android:textSize="19sp" android:fontFamily="sans-serif-medium" android:layout_marginTop="2dp"/>
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/it_home_text_17" android:textColor="#475569" android:textSize="14sp" android:layout_marginTop="3dp"/>
+        </LinearLayout>
+        <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/it_ic_arrow" android:importantForAccessibility="no"/>
+    </LinearLayout>
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:layout_marginTop="18dp" android:text="@string/it_role_notice" android:textColor="#475569" android:textSize="12sp"/>
+</LinearLayout>
 </ScrollView>

@@ -1,11 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/incident_card" android:layout_width="match_parent" android:layout_height="wrap_content"
-    android:orientation="horizontal" android:gravity="center_vertical" android:background="@drawable/bg_card" android:padding="15dp">
-    <View android:layout_width="4dp" android:layout_height="match_parent" android:background="@color/accent" android:layout_marginEnd="12dp" />
-    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
-        <TextView android:id="@+id/incident_title" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/ink" android:textSize="16sp" android:textStyle="bold" android:maxLines="2" android:ellipsize="end" />
-        <TextView android:id="@+id/incident_subtitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="5dp" android:textColor="@color/muted" android:textSize="13sp" android:maxLines="2" android:ellipsize="end" />
-    </LinearLayout>
-    <TextView android:id="@+id/incident_status" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp"
-        android:background="@drawable/bg_chip" android:textColor="@color/accent_dark" android:textSize="12sp" android:textStyle="bold" />
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/incident_card" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="14dp" android:background="@drawable/it_card_surface">
+<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:id="@+id/incident_title" android:textSize="16sp" android:textStyle="bold" android:textColor="#172B38" android:maxLines="2" android:ellipsize="end"/>
+<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:id="@+id/incident_subtitle" android:textSize="13sp" android:textColor="#475569" android:layout_marginTop="5dp" android:maxLines="2" android:ellipsize="end"/>
+<TextView android:id="@+id/incident_status" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="9dp" android:paddingStart="10dp" android:paddingEnd="10dp" android:paddingTop="4dp" android:paddingBottom="4dp" android:textSize="12sp" android:textStyle="bold"/>
 </LinearLayout>
