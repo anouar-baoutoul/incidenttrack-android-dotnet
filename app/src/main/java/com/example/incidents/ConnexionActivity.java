@@ -28,10 +28,33 @@ public class ConnexionActivity extends Activity {
     }
 
     private void bind(int id, String role, Class<?> activity) {
-        findViewById(id).setOnClickListener(v -> startActivity(new Intent(this, activity)
-                .putExtra("role", role).putExtra("live", true)));
+        findViewById(id).setOnClickListener(v -> login(role,activity));
     }
 
+    private void login(String role,Class<?> activity){
+        LinearLayout form=new LinearLayout(this);form.setOrientation(LinearLayout.VERTICAL);int pad=(int)(24*getResources().getDisplayMetrics().density);form.setPadding(pad,pad/2,pad,0);
+        EditText email=new EditText(this);email.setHint("Adresse e-mail");email.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS);email.setSingleLine(true);form.addView(email);
+        EditText pass=new EditText(this);pass.setHint("Mot de passe");pass.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_PASSWORD);pass.setSingleLine(true);form.addView(pass);
+        TextView status=new TextView(this);form.addView(status);
+        AlertDialog.Builder builder=new AlertDialog.Builder(this).setTitle("Connexion — "+("admin".equals(role)?"Administrateur":"tech".equals(role)?"Technicien":"Citoyen")).setView(form).setNegativeButton("Annuler",null).setPositiveButton("Se connecter",null);
+        if("citoyen".equals(role))builder.setNeutralButton("Créer un compte",null);
+        AlertDialog d=builder.create();d.show();
+        java.util.function.Consumer<Boolean> action=inscrire->{
+            String e=email.getText().toString().trim(),p=pass.getText().toString();
+            if(e.isEmpty()){email.setError("Email requis");return;}if(p.length()<12||p.length()>128){pass.setError("12 à 128 caractères");return;}
+            d.setCancelable(false);d.setCanceledOnTouchOutside(false);email.setEnabled(false);pass.setEnabled(false);
+            for(int b:new int[]{-1,-2,-3})if(d.getButton(b)!=null)d.getButton(b).setEnabled(false);
+            status.setText("Connexion au serveur…");executor.execute(()->{
+                String erreur=null;try{IncidentApi api=new IncidentApi();if(inscrire)api.inscrire(e,p);api.connecter(e,p,role);}catch(Exception ex){erreur=ex instanceof IncidentApi.HttpErreur?((IncidentApi.HttpErreur)ex).statut==401?"Identifiants invalides.":"Erreur HTTP "+((IncidentApi.HttpErreur)ex).statut:ex.getMessage();}
+                final String msg=erreur;
+                runOnUiThread(()->{if(isFinishing()||isDestroyed()||!d.isShowing())return;
+                    if(msg==null&&role.equals(IncidentApi.role())){d.dismiss();startActivity(new Intent(this,activity).putExtra("role",role).putExtra("live",true));finish();return;}
+                    status.setText(msg==null?"Session indisponible":msg);d.setCancelable(true);email.setEnabled(true);pass.setEnabled(true);for(int b:new int[]{-1,-2,-3})if(d.getButton(b)!=null)d.getButton(b).setEnabled(true);
+                });
+            });
+        };
+        d.getButton(-1).setOnClickListener(v->action.accept(false));if("citoyen".equals(role))d.getButton(-3).setOnClickListener(v->action.accept(true));
+    }
     private void settings() {
         int pad = (int)(24 * getResources().getDisplayMetrics().density + .5f);
         LinearLayout form = new LinearLayout(this);
@@ -77,8 +100,8 @@ public class ConnexionActivity extends Activity {
                 String message;
                 boolean ok;
                 try {
-                    int n = new IncidentApi(url).lister().length();
-                    message = "Serveur accessible : " + n + " incident(s).";
+                    new IncidentApi(url).tester();
+                    message = "Serveur accessible.";
                     ok = true;
                 } catch (Exception e) {
                     message = "Connexion impossible. Vérifiez l’adresse et le serveur.";
