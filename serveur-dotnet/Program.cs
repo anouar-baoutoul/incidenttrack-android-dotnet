@@ -1,6 +1,8 @@
 // Projet : Gestion des incidents | Program.cs | Routes de l'API | Responsable : Baoutoul Anouar
 
 var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
 
 var dossier = Path.Combine(builder.Environment.ContentRootPath, "App_Data");
 Directory.CreateDirectory(dossier);
@@ -9,6 +11,12 @@ builder.Services.AddSingleton(
     new IncidentRepository(Path.Combine(dossier, "incidents.db")));
 
 var app = builder.Build();
+
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
 
 app.MapGet("/", () => Results.Redirect("/api/incidents"));
 

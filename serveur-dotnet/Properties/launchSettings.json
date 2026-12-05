@@ -6,8 +6,8 @@
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development"
       },
-      "applicationUrl": "https://localhost:56210;http://localhost:5081",
-      "launchUrl": "http://localhost:5081/api/incidents"
+      "applicationUrl": "http://localhost:5081",
+      "launchUrl": "api/incidents"
     }
   }
 }
