@@ -25,7 +25,7 @@ sealed partial class IncidentRepository
         c.CommandText="""
             INSERT INTO incident_acces(incident_id,technicien_id)
             SELECT id,$tech FROM incidents WHERE id=$id AND etat IN ('Validé','Assigné','En cours')
-              AND EXISTS(SELECT 1 FROM utilisateurs WHERE id=$tech AND role='tech')
+              AND EXISTS(SELECT 1 FROM utilisateurs WHERE id=$tech AND role='tech' AND actif=1)
             ON CONFLICT(incident_id) DO UPDATE SET technicien_id=excluded.technicien_id WHERE incident_acces.technicien_id IS NULL
             """;c.Parameters.AddWithValue("$id",id);c.Parameters.AddWithValue("$tech",technicien);
         if(await c.ExecuteNonQueryAsync(ct)!=1)return false;

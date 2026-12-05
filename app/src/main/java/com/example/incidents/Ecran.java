@@ -33,9 +33,9 @@ abstract class Ecran extends Activity {
         IncidentApi.configurer(this);
         if(getActionBar()!=null)getActionBar().setDisplayHomeAsUpEnabled(true);
     }
-    @Override public boolean onCreateOptionsMenu(Menu m){getMenuInflater().inflate(R.menu.navigation,m);m.add(0,9001,0,"Notifications");if("admin".equals(role()))m.add(0,9002,1,"Créer un technicien");return true;}
+    @Override public boolean onCreateOptionsMenu(Menu m){getMenuInflater().inflate(R.menu.navigation,m);m.add(0,9001,0,"Notifications");if("admin".equals(role())){m.add(0,9002,1,"Créer un technicien");m.add(0,9003,2,"Gérer les techniciens");}m.add(0,9004,3,"Carte GPS");return true;}
     @Override public boolean onPrepareOptionsMenu(Menu m){
-        m.findItem(R.id.reload).setVisible(this instanceof ListeActivity || this instanceof DetailIncidentActivity || this instanceof StatistiquesActivity);
+        m.findItem(R.id.reload).setVisible(this instanceof ListeActivity || this instanceof DetailIncidentActivity || this instanceof StatistiquesActivity || this instanceof CarteIncidentsActivity);
         return super.onPrepareOptionsMenu(m);
     }
     @Override public boolean onOptionsItemSelected(MenuItem i){
@@ -43,6 +43,8 @@ abstract class Ecran extends Activity {
         if(i.getItemId()==R.id.switch_space){quitter();return true;}
         if(i.getItemId()==9001){request(()->new IncidentApi().notifications(),a->evenements(a,"Notifications"),()->message(R.string.failure));return true;}
         if(i.getItemId()==9002&&"admin".equals(role())){creerTechnicien();return true;}
+        if(i.getItemId()==9003&&"admin".equals(role())){GestionTechniciens.afficher(this);return true;}
+        if(i.getItemId()==9004){if(!(this instanceof CarteIncidentsActivity))open(CarteIncidentsActivity.class);return true;}
         if(i.getItemId()==android.R.id.home){finish();return true;}
         return super.onOptionsItemSelected(i);
     }

@@ -1,38 +1,21 @@
-/*
- * Projet : Gestion des incidents
- * Fichier : CarteIncidentsActivity.java
- * Description : Carte géographique des incidents avec marqueurs ouvrant la fiche
- * Responsable(s) :
- * - Baoutoul Anouar
- */
 package com.example.incidents;
-import android.os.Bundle;
-import android.webkit.*;
+import android.app.AlertDialog;
+import android.content.Intent;
 import android.net.Uri;
+import android.os.Bundle;
 import android.text.TextUtils;
+import android.webkit.*;
 import org.json.*;
+import java.util.*;
 public class CarteIncidentsActivity extends Ecran {
-    @Override protected void onCreate(Bundle state){
-        super.onCreate(state);setContentView(R.layout.activity_carte_incidents);click(R.id.back,this::finish);
-        WebView map=findViewById(R.id.mapview);map.getSettings().setBuiltInZoomControls(true);map.getSettings().setDisplayZoomControls(false);
-        map.getSettings().setUseWideViewPort(true);map.getSettings().setLoadWithOverviewMode(true);
-        map.getSettings().setAllowFileAccess(false);map.getSettings().setAllowContentAccess(false);
-        map.setWebViewClient(new WebViewClient(){
-            @Override public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest req){
-                Uri uri=req.getUrl();if("incident".equals(uri.getScheme()))detail(uri.getLastPathSegment());return true;
-            }
-        });
-        // Carte locale des coordonnées, sans clé réseau. Projection équirectangulaire.
-        JSONArray rows=new Demo(this).rows;double west=180,east=-180,south=90,north=-90;
-        for(int i=0;i<rows.length();i++){JSONObject r=rows.optJSONObject(i);if(!r.has("lat"))continue;
-            double lat=r.optDouble("lat"),lon=r.optDouble("lon");west=Math.min(west,lon);east=Math.max(east,lon);south=Math.min(south,lat);north=Math.max(north,lat);}
-        StringBuilder html=new StringBuilder("<meta name='viewport' content='width=device-width'><style>body{font:15px sans-serif;color:#173247;margin:0;padding:8px;background:#f3f6f8}main{position:relative;height:72vh;background-color:#e7f3f1;background-image:linear-gradient(135deg,#e7f3f1,#d9ebe7);border:1px solid #d9e3e8;border-radius:18px;overflow:hidden}a{position:absolute;text-decoration:none;color:#173247;background:#fff;padding:7px 10px;border-radius:14px;border:1px solid #d9e3e8;box-shadow:0 2px 6px #17324722;max-width:45%;font-weight:600}</style><main>");
-        for(int i=0;i<rows.length();i++){JSONObject r=rows.optJSONObject(i);if(!r.has("lat"))continue;
-            int x=5+(int)(58*(r.optDouble("lon")-west)/Math.max(.00001,east-west));
-            int y=5+(int)(78*(north-r.optDouble("lat"))/Math.max(.00001,north-south));
-            html.append("<a style='left:").append(x).append("%;top:").append(y).append("%' href='incident://fiche/").append(r.optString("id")).append("'>")
-              .append("Résolu".equals(r.optString("etat"))?"🟢":"En cours".equals(r.optString("etat"))?"🟠":"🔵").append(TextUtils.htmlEncode(r.optString("description"))).append("</a>");
-        }
-        map.loadDataWithBaseURL(null,html.append("</main>").toString(),"text/html","UTF-8",null);
-    }
+    private WebView map;
+    private final Map<String,JSONObject> points=new HashMap<>();
+    @Override protected void onCreate(Bundle state){super.onCreate(state);setContentView(R.layout.activity_carte_incidents);click(R.id.back,this::finish);map=findViewById(R.id.mapview);map.getSettings().setBuiltInZoomControls(true);map.getSettings().setDisplayZoomControls(false);map.getSettings().setAllowFileAccess(false);map.getSettings().setAllowContentAccess(false);map.getSettings().setJavaScriptEnabled(false);map.getSettings().setBlockNetworkLoads(true);map.setWebViewClient(new WebViewClient(){@Override public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest req){Uri u=req.getUrl();if("incident".equals(u.getScheme())){JSONObject r=points.get(u.getLastPathSegment());if(r!=null)choisir(r);}return true;}});}
+    @Override protected void onResume(){super.onResume();if(role()!=null)refresh();}
+    @Override void refresh(){points.clear();map.loadDataWithBaseURL(null,"<p>Chargement…</p>","text/html","UTF-8",null);request(()->new IncidentApi().lister(),this::afficher,()->map.loadDataWithBaseURL(null,"<p>Serveur indisponible.</p>","text/html","UTF-8",null));}
+    private double[] coord(JSONObject r){String[] a=r.optString("localisation").trim().split("\\s*,\\s*");if(a.length!=2)return null;try{double x=Double.parseDouble(a[0]),y=Double.parseDouble(a[1]);return Double.isFinite(x)&&Double.isFinite(y)&&Math.abs(x)<=90&&Math.abs(y)<=180?new double[]{x,y}:null;}catch(Exception e){return null;}}
+    private void choisir(JSONObject r){double[] xy=coord(r);if(xy==null)return;new AlertDialog.Builder(this).setTitle(r.optString("description")+" — "+ListeActivity.etat(r)).setItems(new String[]{"Ouvrir la fiche","Ouvrir sur OpenStreetMap (Internet)"},(d,w)->{if(w==0)detail(r.optString("id"));else new AlertDialog.Builder(this).setTitle("Ouvrir une carte externe ?").setMessage("Les coordonnées de cet incident seront transmises au site de cartographie.").setNegativeButton("Annuler",null).setPositiveButton("Ouvrir",(x,y)->{String url=String.format(Locale.US,"https://www.openstreetmap.org/?mlat=%.6f&mlon=%.6f#map=17/%.6f/%.6f",xy[0],xy[1],xy[0],xy[1]);try{startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(url)));}catch(Exception ex){message(R.string.failure);}}).show();}).setNegativeButton("Fermer",null).show();}
+    private void afficher(JSONArray rows){points.clear();ArrayList<JSONObject> geo=new ArrayList<>();double w=180,e=-180,s=90,n=-90;for(int i=0;i<rows.length();i++){JSONObject r=rows.optJSONObject(i);if(r==null)continue;double[] xy=coord(r);if(xy==null)continue;String id=r.optString("id");if(!id.matches("[0-9a-f]{24}"))continue;geo.add(r);points.put(id,r);w=Math.min(w,xy[1]);e=Math.max(e,xy[1]);s=Math.min(s,xy[0]);n=Math.max(n,xy[0]);}
+        StringBuilder h=new StringBuilder("<meta name='viewport' content='width=device-width, initial-scale=1'><style>body{font:15px sans-serif;color:#173247;background:#f4f7f8;margin:8px}main{position:relative;height:60vh;border:1px solid #cbd5e1;border-radius:12px;overflow:hidden;background-color:#e8f1ef;background-image:linear-gradient(#b7cecb66 1px,transparent 1px),linear-gradient(90deg,#b7cecb66 1px,transparent 1px);background-size:20% 20%}a{color:#173247}main a{position:absolute;transform:translate(-50%,-50%);color:white;text-decoration:none;background:#2563eb;border:2px solid white;border-radius:100%;padding:7px;font-weight:bold;min-width:16px;text-align:center}.ok{background:#059669}.act{background:#d97706}.no{background:#dc2626}li{padding:7px}</style><h3>Carte des coordonnées GPS</h3><p>");h.append(geo.size()).append(" géolocalisé(s) sur ").append(rows.length()).append(" derniers incidents accessibles. Vue schématique sans fond de rues. N ↑</p>");if(geo.isEmpty())h.append("<p>Aucune coordonnée GPS. Créez un signalement avec le bouton Utiliser ma position ou une paire latitude, longitude.</p>");else{h.append("<main>");int i=0;for(JSONObject r:geo){double[] p=coord(r);double x=e==w?50:10+80*(p[1]-w)/(e-w),y=n==s?50:10+80*(n-p[0])/(n-s);String state=ListeActivity.etat(r),css="Résolu".equals(state)?"ok":"Refusé".equals(state)?"no":("En cours".equals(state)||"À valider".equals(state))?"act":"";h.append("<a class='").append(css).append("' style='left:").append(x).append("%;top:").append(y).append("%' href='incident://fiche/").append(r.optString("id")).append("'>").append(++i).append("</a>");}h.append("</main><p>● bleu : autres états · vert : résolu · orange : en cours/à valider · rouge : refusé</p><ol>");for(JSONObject r:geo)h.append("<li><a href='incident://fiche/").append(r.optString("id")).append("'>").append(TextUtils.htmlEncode(r.optString("description"))).append("</a> — ").append(TextUtils.htmlEncode(ListeActivity.etat(r))).append("</li>");h.append("</ol>");}map.loadDataWithBaseURL(null,h.toString(),"text/html","UTF-8",null);}
+    @Override protected void onDestroy(){if(map!=null){map.stopLoading();map.destroy();}super.onDestroy();}
 }

@@ -3,10 +3,10 @@ using System.Security.Cryptography;
 using System.Net.Mail;
 using System.Text;
 
-record Utilisateur(string Id,string Email,string Role);
+record Utilisateur(string Id,string Email,string Role,bool Actif=true,long Version=0);
 record Identifiants(string? Email,string? Password);
 record NouveauTechnicien(string? Email,string? Password);
-sealed class AuthStore
+sealed partial class AuthStore
 {
     readonly string connexion;
     const int Iterations=600_000;
@@ -19,6 +19,7 @@ sealed class AuthStore
           id TEXT PRIMARY KEY, email TEXT NOT NULL UNIQUE, role TEXT NOT NULL CHECK(role IN ('admin','tech','citoyen')),
           salt BLOB NOT NULL, hash BLOB NOT NULL);
         """;cmd.ExecuteNonQuery();
+        InitialiserGestion(db);
     }
     SqliteConnection Ouvrir(){var db=new SqliteConnection(connexion);db.Open();return db;}
     public static string? EmailValide(string? email){var e=email?.Trim().ToLowerInvariant();return e is {Length:>0 and <=254} && MailAddress.TryCreate(e,out var m)&&m.Address==e?e:null;}
@@ -33,12 +34,12 @@ sealed class AuthStore
         return cmd.ExecuteNonQuery()==1?u:null;
     }
     public Utilisateur? Connecter(string email,string password){
-        using var db=Ouvrir();using var cmd=db.CreateCommand();cmd.CommandText="SELECT id,email,role,salt,hash FROM utilisateurs WHERE email=$email";cmd.Parameters.AddWithValue("$email",email);
+        using var db=Ouvrir();using var cmd=db.CreateCommand();cmd.CommandText="SELECT id,email,role,salt,hash,version FROM utilisateurs WHERE email=$email AND actif=1";cmd.Parameters.AddWithValue("$email",email);
         using var r=cmd.ExecuteReader();
         if(!r.Read()){Hash(password,new byte[16]);return null;}
-        return CryptographicOperations.FixedTimeEquals(Hash(password,(byte[])r.GetValue(3)),(byte[])r.GetValue(4))?new(r.GetString(0),r.GetString(1),r.GetString(2)):null;
+        return CryptographicOperations.FixedTimeEquals(Hash(password,(byte[])r.GetValue(3)),(byte[])r.GetValue(4))?new(r.GetString(0),r.GetString(1),r.GetString(2),true,r.GetInt64(5)):null;
     }
-    public List<Utilisateur> Techniciens(){using var db=Ouvrir();using var cmd=db.CreateCommand();cmd.CommandText="SELECT id,email,role FROM utilisateurs WHERE role='tech' ORDER BY email";using var r=cmd.ExecuteReader();var list=new List<Utilisateur>();while(r.Read())list.Add(new(r.GetString(0),r.GetString(1),r.GetString(2)));return list;}
+    public List<Utilisateur> Techniciens(){using var db=Ouvrir();using var cmd=db.CreateCommand();cmd.CommandText="SELECT id,email,role FROM utilisateurs WHERE role='tech' AND actif=1 ORDER BY email";using var r=cmd.ExecuteReader();var list=new List<Utilisateur>();while(r.Read())list.Add(new(r.GetString(0),r.GetString(1),r.GetString(2)));return list;}
     public void InitialiserAdmin(IConfiguration c){
         using var db=Ouvrir();using var cmd=db.CreateCommand();cmd.CommandText="SELECT COUNT(*) FROM utilisateurs WHERE role='admin'";
         if(Convert.ToInt64(cmd.ExecuteScalar())>0)return;

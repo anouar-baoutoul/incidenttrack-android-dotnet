@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.OpenApi;
 using Microsoft.IdentityModel.Tokens;
 using System.Security.Claims;
 using System.Security.Cryptography;
@@ -6,7 +7,11 @@ using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.RateLimiting;
 // Projet : Gestion des incidents | Program.cs | Responsable initial : Baoutoul Anouar
 var builder=WebApplication.CreateBuilder(args);
-builder.Services.AddEndpointsApiExplorer(); builder.Services.AddSwaggerGen();
+builder.Services.AddEndpointsApiExplorer(); builder.Services.AddSwaggerGen(o=>{
+    o.SwaggerDoc("v1",new OpenApiInfo{Title="IncidentTrack API",Version="v3"});
+    o.AddSecurityDefinition("Bearer",new OpenApiSecurityScheme{Type=SecuritySchemeType.Http,Scheme="bearer",BearerFormat="JWT",Description="Jeton de connexion JWT (sans le préfixe Bearer)."});
+    o.AddSecurityRequirement(doc=>new OpenApiSecurityRequirement{[new OpenApiSecuritySchemeReference("Bearer",doc)]=[]});
+});
 var dossier=Path.Combine(builder.Environment.ContentRootPath,"App_Data"); Directory.CreateDirectory(dossier);
 var fichier=Path.Combine(dossier,"incidents.db");
 var comptes=new AuthStore(fichier);comptes.InitialiserAdmin(builder.Configuration);
@@ -17,6 +22,11 @@ var cle=new SymmetricSecurityKey(RandomNumberGenerator.GetBytes(32));
 builder.Services.AddSingleton(new Jetons(cle));
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(o=>{
     o.MapInboundClaims=false;
+    o.Events=new JwtBearerEvents{OnTokenValidated=ctx=>{
+        var u=ctx.Principal;
+        if(u is null || !comptes.SessionValide(u.FindFirstValue("sub"),u.FindFirstValue("role"),u.FindFirstValue("ver")))ctx.Fail("Session révoquée.");
+        return Task.CompletedTask;
+    }};
     o.TokenValidationParameters=new TokenValidationParameters{ValidateIssuer=true,ValidIssuer=Jetons.Issuer,ValidateAudience=true,ValidAudience=Jetons.Issuer,ValidateIssuerSigningKey=true,IssuerSigningKey=cle,ValidateLifetime=true,RequireExpirationTime=true,ClockSkew=TimeSpan.FromSeconds(15),RoleClaimType="role",NameClaimType="sub",ValidAlgorithms=new[]{SecurityAlgorithms.HmacSha256}};
 });
 builder.Services.AddAuthorization(o=>{foreach(var r in new[]{"admin","tech","citoyen"})o.AddPolicy(r,p=>p.RequireRole(r));});
@@ -27,6 +37,7 @@ app.UseRateLimiter();app.UseAuthentication();app.UseAuthorization();
 app.MapGet("/",()=>Results.Redirect("/health"));
 app.MapGet("/health",()=>Results.Ok(new {status="ok"}));
 app.MapAuth();
+app.MapFinalisation();
 var incidents=app.MapGroup("/api/incidents").RequireAuthorization();
 app.MapGet("/api/notifications",(ClaimsPrincipal u,IncidentRepository d,CancellationToken ct)=>d.HistoriqueAsync(u.Id(),u.Role(),null,ct)).RequireAuthorization();
 incidents.MapGet("/{id}/historique",async (string id,ClaimsPrincipal u,IncidentRepository d,CancellationToken ct)=>{

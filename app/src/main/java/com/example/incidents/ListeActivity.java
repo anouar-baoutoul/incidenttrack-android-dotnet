@@ -15,7 +15,9 @@ abstract class ListeActivity extends Ecran {
     private JSONArray incidents = new JSONArray();
     private ArrayAdapter<JSONObject> adapter;
     private TextView info, summary;
-    private String urgence = "";
+    private String urgence = "", recherche = "", statutFiltre = "";
+    private static final int EXPORT_PDF=8501;
+    private ArrayList<JSONObject> exportRows;
     private boolean charge;
     abstract int layout();
     boolean include(JSONObject row) { return true; }
@@ -27,7 +29,7 @@ abstract class ListeActivity extends Ecran {
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
         setContentView(layout());
-        if (state != null) urgence = state.getString("urgenceFiltre", "");
+        if (state != null) { urgence = state.getString("urgenceFiltre", ""); recherche=state.getString("recherche", ""); statutFiltre=state.getString("statutFiltre", ""); }
         info = findViewById(R.id.info);
         summary = findViewById(R.id.it_summary);
         ListView liste = findViewById(R.id.list);
@@ -99,18 +101,24 @@ abstract class ListeActivity extends Ecran {
         visibles.clear();
         for (int i=0; i<incidents.length(); i++) {
             JSONObject incident=incidents.optJSONObject(i);
-            if (incident!=null && include(incident) && (urgence.isEmpty() || urgence.equals(incident.optString("urgence")))) visibles.add(incident);
+            if(incident==null || !include(incident))continue;
+            String texte=(incident.optString("description")+" "+incident.optString("localisation")+" "+incident.optString("categorie")).toLowerCase(java.util.Locale.ROOT);
+            if((urgence.isEmpty() || urgence.equals(incident.optString("urgence"))) && (statutFiltre.isEmpty() || statutFiltre.equals(etat(incident))) && texte.contains(recherche.toLowerCase(java.util.Locale.ROOT)))visibles.add(incident);
         }
         adapter.notifyDataSetChanged();
         if (!charge) return;
-        if (!urgence.isEmpty()) info.setText(getString(R.string.resultat_filtre, urgence, visibles.size()));
+        if (!recherche.isEmpty() || !statutFiltre.isEmpty())info.setText("Résultats : "+visibles.size()+" · parmi les 100 derniers accessibles");
+        else if (!urgence.isEmpty()) info.setText(getString(R.string.resultat_filtre, urgence, visibles.size()));
         else info.setText(visibles.isEmpty() ? R.string.empty : R.string.source_live);
     }
+    @Override public boolean onCreateOptionsMenu(Menu menu){super.onCreateOptionsMenu(menu);menu.add(0,8502,0,"Rechercher / filtrer");menu.add(0,8503,1,"Exporter la liste en PDF");return true;}
     @Override public boolean onPrepareOptionsMenu(Menu menu) {
         menu.findItem(R.id.filtre_urgence).setVisible(true);
         return super.onPrepareOptionsMenu(menu);
     }
     @Override public boolean onOptionsItemSelected(MenuItem item) {
+        if(item.getItemId()==8502){filtrer();return true;}
+        if(item.getItemId()==8503){exporter();return true;}
         if (item.getItemId()!=R.id.filtre_urgence) return super.onOptionsItemSelected(item);
         String[] niveaux=getResources().getStringArray(R.array.priorites);
         String[] choix=new String[niveaux.length+1];
@@ -123,7 +131,10 @@ abstract class ListeActivity extends Ecran {
                 }).setNegativeButton(R.string.cancel,null).show();
         return true;
     }
+    private void filtrer(){LinearLayout l=new LinearLayout(this);l.setOrientation(LinearLayout.VERTICAL);EditText q=new EditText(this);q.setSingleLine();q.setHint("Description, lieu ou catégorie");q.setText(recherche);l.addView(q);Spinner s=new Spinner(this);String[] etats={"Tous les états","Signalé","Validé","Assigné","En cours","À valider","Résolu","Refusé"};ArrayAdapter<String> a=new ArrayAdapter<>(this,android.R.layout.simple_spinner_dropdown_item,etats);s.setAdapter(a);s.setSelection(Math.max(0,java.util.Arrays.asList(etats).indexOf(statutFiltre)));l.addView(s);new AlertDialog.Builder(this).setTitle("Recherche et statut").setView(l).setNegativeButton("Annuler",null).setNeutralButton("Effacer",(d,w)->{recherche="";statutFiltre="";urgence="";appliquerFiltre();}).setPositiveButton("Appliquer",(d,w)->{recherche=q.getText().toString().trim();statutFiltre=s.getSelectedItemPosition()==0?"":s.getSelectedItem().toString();appliquerFiltre();}).show();}
+    private void exporter(){if(visibles.isEmpty()){Toast.makeText(this,"Aucun incident à exporter",Toast.LENGTH_SHORT).show();return;}new AlertDialog.Builder(this).setTitle("Exporter les incidents affichés ?").setMessage("Le PDF contient les descriptions et les lieux. Enregistre-le dans un emplacement privé. Les photos ne sont pas incluses.").setNegativeButton("Annuler",null).setPositiveButton("Exporter",(d,w)->{exportRows=new ArrayList<>(visibles);android.content.Intent intent=new android.content.Intent(android.content.Intent.ACTION_CREATE_DOCUMENT).addCategory(android.content.Intent.CATEGORY_OPENABLE).setType("application/pdf").putExtra(android.content.Intent.EXTRA_TITLE,"IncidentTrack-incidents.pdf");try{startActivityForResult(intent,EXPORT_PDF);}catch(Exception e){message(R.string.failure);}}).show();}
+    @Override protected void onActivityResult(int req,int res,android.content.Intent data){super.onActivityResult(req,res,data);if(req==EXPORT_PDF&&res==RESULT_OK&&data!=null&&data.getData()!=null&&exportRows!=null&&role()!=null){final ArrayList<JSONObject> rows=exportRows;final android.net.Uri uri=data.getData();exportRows=null;request(()->{ExportIncidentsPdf.ecrire(this,uri,rows);return true;},ok->Toast.makeText(this,"PDF enregistré",Toast.LENGTH_LONG).show(),()->message(R.string.failure));}}
     @Override protected void onSaveInstanceState(Bundle state) {
-        super.onSaveInstanceState(state); state.putString("urgenceFiltre",urgence);
+        super.onSaveInstanceState(state); state.putString("urgenceFiltre",urgence);state.putString("recherche",recherche);state.putString("statutFiltre",statutFiltre);
     }
 }

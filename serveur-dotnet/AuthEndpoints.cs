@@ -6,7 +6,7 @@ sealed class Jetons(SymmetricSecurityKey key)
 {
     public const string Issuer="IncidentTrack";
     public object Creer(Utilisateur u){var now=DateTime.UtcNow;var expiration=now.AddHours(2);
-        var token=new JwtSecurityToken(Issuer,Issuer,new[]{new Claim("sub",u.Id),new Claim("role",u.Role),new Claim("email",u.Email)},now,expiration,new SigningCredentials(key,SecurityAlgorithms.HmacSha256));
+        var token=new JwtSecurityToken(Issuer,Issuer,new[]{new Claim("sub",u.Id),new Claim("role",u.Role),new Claim("email",u.Email),new Claim("ver",u.Version.ToString(System.Globalization.CultureInfo.InvariantCulture))},now,expiration,new SigningCredentials(key,SecurityAlgorithms.HmacSha256));
         return new {token=new JwtSecurityTokenHandler().WriteToken(token),role=u.Role,email=u.Email,expiresAt=expiration};}
 }
 internal static class AuthEndpoints
