@@ -24,10 +24,11 @@ public class DetailIncidentActivity extends Ecran {
     private void show(){actions.removeAllViews();edit=null;String state=ListeActivity.etat(row);
         info.setText(row.optString("description")+"\n"+row.optString("localisation")+"\n\n"+state+" · "+row.optString("categorie","")+" · "+row.optString("urgence",""));
         image("Photo du citoyen",preuve("photoCitoyen"));
+        button("Historique du signalement",()->request(()->new IncidentApi().historique(key),a->evenements(a,"Historique"),()->message(R.string.failure)));
         boolean admin="admin".equals(role()),tech="tech".equals(role());
         if(admin||tech){image("Photo avant",preuve("photoAvant"));if("À valider".equals(state)||"Résolu".equals(state)){image("Photo après",preuve("photoApres"));if(preuve("commentaire")!=null)label("Commentaire : "+preuve("commentaire"));}}
         if(admin){if("Signalé".equals(state)){step("Valider le signalement","Validé");step("Refuser le signalement","Refusé");}
-            if("Validé".equals(state))step("Affecter pour intervention","Assigné");
+            if(!row.optBoolean("affecte") && ("Validé".equals(state)||"Assigné".equals(state)||"En cours".equals(state)))button("Affecter un technicien",this::affecter);
             if("À valider".equals(state)&&preuve("photoAvant")!=null&&preuve("photoApres")!=null){button("Valider la résolution",()->confirm("Confirmer la réparation ?",()->{new IncidentApi().valider(key,true);return true;}));button("Retourner au technicien",()->confirm("Retourner cette intervention ?",()->{new IncidentApi().valider(key,false);return true;}));}}
         if(tech){if("Assigné".equals(state)||"En cours".equals(state)){
             if(preuve("photoAvant")==null||"Assigné".equals(state)){label("Preuve avant réparation");button("Photo avant",()->pick(1));}
@@ -37,6 +38,7 @@ public class DetailIncidentActivity extends Ecran {
                 button("Envoyer pour validation",()->{garderCommentaire();if(preuve("photoAvant")==null||afterPath==null||commentaire.trim().isEmpty()){Toast.makeText(this,"Les deux photos et le commentaire sont obligatoires.",Toast.LENGTH_LONG).show();return;}String path=afterPath,c=commentaire.trim();confirm("Envoyer les preuves ?",()->{new IncidentApi().soumettre(key,PhotoIncident.lire(path),c);return true;});});}
         }else if("À valider".equals(state))label("Dossier envoyé. En attente de validation administrateur.");}
     }
+    private void affecter(){request(()->new IncidentApi().techniciens(),a->{if(a.length()==0){new AlertDialog.Builder(this).setMessage("Créez d’abord un compte technicien dans le menu administrateur.").setPositiveButton("OK",null).show();return;}String[] noms=new String[a.length()],ids=new String[a.length()];for(int i=0;i<a.length();i++){JSONObject u=a.getJSONObject(i);noms[i]=u.getString("email");ids[i]=u.getString("id");}new AlertDialog.Builder(this).setTitle("Choisir un technicien").setItems(noms,(d,w)->confirm("Confirmer l’affectation à "+noms[w]+" ?",()->{new IncidentApi().affecter(key,ids[w]);return true;})).setNegativeButton("Annuler",null).show();},()->message(R.string.failure));}
     private void pick(int kind){if(pending)return;garderCommentaire();new AlertDialog.Builder(this).setTitle(kind==1?"Photo avant":"Photo après").setItems(new String[]{"Choisir dans la galerie","Prendre une photo"},(d,w)->{try{if(w==0)PhotoIncident.choisir(this,kind);else PhotoIncident.camera(this,kind+10);}catch(Exception e){message(R.string.photo_error);}}).show();}
     @Override protected void onActivityResult(int req,int res,Intent data){super.onActivityResult(req,res,data);if(res!=RESULT_OK||data==null||pending)return;int kind=req>10?req-10:req;if(kind!=1&&kind!=2)return;garderCommentaire();pending=true;actions.removeAllViews();edit=null;
         request(()->{String encoded=PhotoIncident.encoder(this,data);if(kind==1){new IncidentApi().photoAvant(key,encoded);return "";}return PhotoIncident.stocker(this,encoded);},p->{pending=false;if(kind==2){if(afterPath!=null)new File(afterPath).delete();afterPath=p;}refresh();},()->{pending=false;message(R.string.photo_error);refresh();});}

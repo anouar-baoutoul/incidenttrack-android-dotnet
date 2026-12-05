@@ -2,7 +2,7 @@
 using Microsoft.Data.Sqlite;
 using System.Security.Cryptography;
 
-sealed class IncidentRepository
+sealed partial class IncidentRepository
 {
     private readonly string connexion;
     private const string Colonnes = "id, description, localisation, etat, categorie, urgence";
@@ -29,23 +29,24 @@ sealed class IncidentRepository
             );
             """;
         cmd.ExecuteNonQuery();
+        InitialiserAcces(db);
     }
     private SqliteConnection Ouvrir() { var db = new SqliteConnection(connexion); db.Open(); return db; }
-    private static Incident Convertir(SqliteDataReader r) => new(r.GetString(0),r.GetString(1),r.GetString(2),r.GetString(3),r.IsDBNull(4)?null:r.GetString(4),r.IsDBNull(5)?null:r.GetString(5));
-    public async Task<List<Incident>> ListerAsync(CancellationToken ct)
+    private static Incident Convertir(SqliteDataReader r) => new(r.GetString(0),r.GetString(1),r.GetString(2),r.GetString(3),r.IsDBNull(4)?null:r.GetString(4),r.IsDBNull(5)?null:r.GetString(5),r.GetInt64(6)!=0);
+    public async Task<List<Incident>> ListerAsync(string user,string role,CancellationToken ct)
     {
         using var db=Ouvrir(); using var cmd=db.CreateCommand();
-        cmd.CommandText=$"SELECT {Colonnes} FROM incidents ORDER BY rowid DESC LIMIT 100";
+        cmd.CommandText=$"SELECT {Colonnes}, EXISTS(SELECT 1 FROM incident_acces WHERE incident_id=incidents.id AND technicien_id IS NOT NULL) FROM incidents WHERE {FiltreAcces} ORDER BY rowid DESC LIMIT 100"; ParamAcces(cmd,user,role);
         using var r=await cmd.ExecuteReaderAsync(ct); var result=new List<Incident>();
         while(await r.ReadAsync(ct)) result.Add(Convertir(r)); return result;
     }
     public async Task<Incident?> LireAsync(string id,CancellationToken ct)
     {
         using var db=Ouvrir(); using var cmd=db.CreateCommand();
-        cmd.CommandText=$"SELECT {Colonnes} FROM incidents WHERE id=$id"; cmd.Parameters.AddWithValue("$id",id);
+        cmd.CommandText=$"SELECT {Colonnes}, EXISTS(SELECT 1 FROM incident_acces WHERE incident_id=incidents.id AND technicien_id IS NOT NULL) FROM incidents WHERE id=$id"; cmd.Parameters.AddWithValue("$id",id);
         using var r=await cmd.ExecuteReaderAsync(ct); return await r.ReadAsync(ct)?Convertir(r):null;
     }
-    public async Task<Incident> CreerAsync(string description,string localisation,string? categorie,string? urgence,CancellationToken ct,byte[]? photo=null)
+    public async Task<Incident> CreerAsync(string description,string localisation,string? categorie,string? urgence,CancellationToken ct,string user,byte[]? photo=null)
     {
         var incident=new Incident(Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(12)),description,localisation,"declare",categorie,urgence);
         using var db=Ouvrir(); using var tx=db.BeginTransaction(); using var cmd=db.CreateCommand(); cmd.Transaction=tx;
@@ -53,6 +54,7 @@ sealed class IncidentRepository
         cmd.Parameters.AddWithValue("$id",incident.Id); cmd.Parameters.AddWithValue("$description",description); cmd.Parameters.AddWithValue("$lieu",localisation); cmd.Parameters.AddWithValue("$etat",incident.Etat);
         cmd.Parameters.AddWithValue("$categorie",(object?)categorie??DBNull.Value); cmd.Parameters.AddWithValue("$urgence",(object?)urgence??DBNull.Value);
         await cmd.ExecuteNonQueryAsync(ct);
+        using(var a=db.CreateCommand()){a.Transaction=tx;a.CommandText="INSERT INTO incident_acces(incident_id,citoyen_id) VALUES($id,$user)";a.Parameters.AddWithValue("$id",incident.Id);a.Parameters.AddWithValue("$user",user);await a.ExecuteNonQueryAsync(ct);}
         if(photo!=null) { using var p=db.CreateCommand(); p.Transaction=tx; p.CommandText="INSERT INTO incident_photos VALUES ($id,'citoyen',$photo)"; p.Parameters.AddWithValue("$id",incident.Id); p.Parameters.AddWithValue("$photo",photo); await p.ExecuteNonQueryAsync(ct); }
         tx.Commit(); return incident;
     }
@@ -63,7 +65,6 @@ sealed class IncidentRepository
         cmd.CommandText="""
             UPDATE incidents SET etat=$etat WHERE id=$id AND (
               (etat='declare' AND $etat IN ('Validé','Refusé')) OR
-              (etat='Validé' AND $etat='Assigné') OR
               (etat='Assigné' AND $etat='En cours' AND EXISTS(
                  SELECT 1 FROM incident_photos WHERE incident_id=$id AND type='avant'))
             )

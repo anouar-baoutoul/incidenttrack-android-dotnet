@@ -14,9 +14,21 @@ final class IncidentApi {
     private static final String DEFAULT_SERVER = "http://10.0.2.2:5081";
     private static volatile String server = DEFAULT_SERVER;
     private final String urlApi;
+    private final String host;
+    private static volatile Session session;
+    private static final class Session {
+        final String host, token, role;
+        Session(String h,String t,String r){host=h;token=t;role=r;}
+    }
+    static String role(){Session s=session;return s!=null&&s.host.equals(server)?s.role:null;}
+    static void deconnexion(){session=null;}
+    static class HttpErreur extends IOException {
+        final int statut;
+        HttpErreur(int s){super("Réponse HTTP "+s);statut=s;}
+    }
 
     IncidentApi() { this(server); }
-    IncidentApi(String adresse) { urlApi = normaliser(adresse) + "/api/incidents"; }
+    IncidentApi(String adresse) { host=normaliser(adresse);urlApi = host + "/api/incidents"; }
 
     static void configurer(Context context) {
         String saved = context.getSharedPreferences("incidenttrack_server", Context.MODE_PRIVATE)
@@ -29,7 +41,7 @@ final class IncidentApi {
         String value = normaliser(adresse);
         context.getSharedPreferences("incidenttrack_server", Context.MODE_PRIVATE)
                 .edit().putString("adresse", value).apply();
-        server = value;
+        deconnexion(); server = value;
     }
     static String normaliser(String value) {
         try {
@@ -41,9 +53,10 @@ final class IncidentApi {
                     || uri.getRawQuery() != null || uri.getRawFragment() != null
                     || (uri.getRawPath() != null && !uri.getRawPath().isEmpty())
                     || uri.getPort() > 65535 || uri.getPort() == 0) throw new IllegalArgumentException();
+            if("http".equalsIgnoreCase(uri.getScheme()) && !"10.0.2.2".equals(uri.getHost()) && !"localhost".equals(uri.getHost()) && !"127.0.0.1".equals(uri.getHost())) throw new IllegalArgumentException();
             return s;
         } catch (Exception e) {
-            throw new IllegalArgumentException("Adresse invalide. Exemple : http://10.0.2.2:5081");
+            throw new IllegalArgumentException("HTTPS requis hors émulateur local. Exemple : http://10.0.2.2:5081");
         }
     }
 
@@ -72,10 +85,28 @@ final class IncidentApi {
     void photoAvant(String id, String photo) throws Exception { requete("/"+android.net.Uri.encode(id)+"/avant", "PUT", new JSONObject().put("photo",photo)); }
     void soumettre(String id,String photo,String commentaire) throws Exception { requete("/"+android.net.Uri.encode(id)+"/intervention", "PUT", new JSONObject().put("photoApres",photo).put("commentaire",commentaire)); }
     void valider(String id,boolean valide) throws Exception { requete("/"+android.net.Uri.encode(id)+"/validation", "PUT", new JSONObject().put("valide",valide)); }
-    private String requete(String chemin, String methode, JSONObject corps) throws IOException {
-        HttpURLConnection connexion = (HttpURLConnection) new URL(urlApi + chemin).openConnection();
+    void inscrire(String email,String password) throws Exception {appel(host+"/api/auth/register","POST",new JSONObject().put("email",email).put("password",password),false);}
+    void connecter(String email,String password,String roleAttendu) throws Exception {
+        JSONObject r=new JSONObject(appel(host+"/api/auth/login","POST",new JSONObject().put("email",email).put("password",password),false));
+        if(!roleAttendu.equals(r.getString("role")))throw new IOException("Ce compte ne correspond pas à cet espace.");
+        if(!host.equals(server))throw new IOException("Le serveur a changé.");
+        session=new Session(host,r.getString("token"),r.getString("role"));
+    }
+    void tester() throws Exception {appel(host+"/health","GET",null,false);}
+    JSONArray techniciens() throws Exception {return new JSONArray(appel(host+"/api/auth/techniciens","GET",null,true));}
+    void creerTechnicien(String email,String password) throws Exception {appel(host+"/api/auth/techniciens","POST",new JSONObject().put("email",email).put("password",password),true);}
+    void affecter(String id,String tech) throws Exception {requete("/"+android.net.Uri.encode(id)+"/affectation","PUT",new JSONObject().put("technicienId",tech));}
+    JSONArray historique(String id) throws Exception {return new JSONArray(requete("/"+android.net.Uri.encode(id)+"/historique","GET",null));}
+    JSONArray notifications() throws Exception {return new JSONArray(appel(host+"/api/notifications","GET",null,true));}
+    private String requete(String chemin,String methode,JSONObject corps) throws IOException {return appel(urlApi+chemin,methode,corps,true);}
+    private String appel(String url,String methode,JSONObject corps,boolean protege) throws IOException {
+        Session courant=session;
+        if(protege&&(courant==null||!courant.host.equals(host)))throw new HttpErreur(401);
+        HttpURLConnection connexion = (HttpURLConnection) new URL(url).openConnection();
         try {
+            connexion.setInstanceFollowRedirects(false);
             connexion.setRequestMethod(methode);
+            if(protege)connexion.setRequestProperty("Authorization","Bearer "+courant.token);
             connexion.setConnectTimeout(5000);
             connexion.setReadTimeout(30000);
             connexion.setRequestProperty("Accept", "application/json");
@@ -87,7 +118,8 @@ final class IncidentApi {
                 }
             }
             int statut = connexion.getResponseCode();
-            if (statut < 200 || statut >= 300) throw new IOException("Réponse HTTP " + statut);
+            if(statut==401&&protege&&session==courant)deconnexion();
+            if (statut < 200 || statut >= 300) throw new HttpErreur(statut);
             if (statut == 204) return "";
             try (BufferedReader entree = new BufferedReader(new InputStreamReader(connexion.getInputStream(), StandardCharsets.UTF_8))) {
                 StringBuilder texte = new StringBuilder();
