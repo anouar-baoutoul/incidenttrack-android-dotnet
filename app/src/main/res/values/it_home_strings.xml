@@ -1,0 +1,30 @@
+<resources>
+  <string name="it_home_text_1">INCIDENTTRACK</string>
+  <string name="it_home_text_2">Votre ville,\nnotre priorité.</string>
+  <string name="it_home_text_3">Signaler, coordonner et résoudre les incidents urbains.</string>
+  <string name="it_home_text_4">Accéder à votre espace</string>
+  <string name="it_home_text_5">Sélectionnez votre profil pour continuer.</string>
+  <string name="it_home_text_6">Citoyen : Signaler et suivre un incident</string>
+  <string name="it_home_text_7">ESPACE PUBLIC</string>
+  <string name="it_home_text_8">Citoyen</string>
+  <string name="it_home_text_9">Signaler et suivre un incident</string>
+  <string name="it_home_text_10">Administrateur : Valider et affecter les signalements</string>
+  <string name="it_home_text_11">GESTION</string>
+  <string name="it_home_text_12">Administrateur</string>
+  <string name="it_home_text_13">Valider et affecter les signalements</string>
+  <string name="it_home_text_14">Technicien : Suivre et résoudre les interventions</string>
+  <string name="it_home_text_15">INTERVENTION</string>
+  <string name="it_home_text_16">Technicien</string>
+  <string name="it_home_text_17">Suivre et résoudre les interventions</string>
+  <string name="it_home_text_18">Projet académique · IncidentTrack</string>
+  <string name="it_settings">Paramètres</string>
+  <string name="it_mode_server">Source : serveur .NET</string>
+  <string name="it_mode_local">Source : démonstration locale</string>
+  <string name="it_role_notice">Prototype académique • Sélection de profil sans authentification</string>
+  <string name="it_settings_title">Source des données</string>
+  <string name="it_choice_server">Serveur ASP.NET Core</string>
+  <string name="it_choice_local">Démonstration locale</string>
+  <string name="it_switch_title">Serveur .NET</string>
+  <string name="it_switch_hint">Base de données centralisée</string>
+  <string name="it_switch_accessibility">Utiliser le serveur .NET</string>
+</resources>

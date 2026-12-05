@@ -1,73 +1,18 @@
-/*
- * Projet : Gestion des incidents
- * Fichier : IncidentEtatEndpoints.cs
- * Description : Mise à jour de l'état d'un incident
- * Responsable : Yassine Mguadda
- */
-
-using System;
-using System.Linq;
-using System.Threading;
-using System.Threading.Tasks;
-using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Routing;
-
+// Projet : Gestion des incidents | Responsable initial : Yassine Mguadda
 internal static class IncidentEtatEndpoints
 {
-    private static readonly string[] EtatsAutorises =
+    internal static RouteGroupBuilder MapIncidentEtatEndpoints(this RouteGroupBuilder g)
     {
-        "Validé",
-        "Refusé",
-        "Assigné",
-        "En cours",
-        "Résolu"
-    };
-
-    internal static RouteGroupBuilder MapIncidentEtatEndpoints(
-        this RouteGroupBuilder incidents)
-    {
-        incidents.MapPut(
-            "/{id}/etat",
-            (string id, ChangementEtatRequest saisie,
-                IncidentRepository depot, CancellationToken ct) =>
-                ChangerEtatAsync(id, saisie, depot, ct));
-
-        return incidents;
-    }
-
-    private static async Task<IResult> ChangerEtatAsync(
-        string id,
-        ChangementEtatRequest saisie,
-        IncidentRepository depot,
-        CancellationToken ct)
-    {
-        if (id.Length != 24 || !id.All(Uri.IsHexDigit))
-        {
-            return Results.BadRequest(new { erreur = "Identifiant invalide." });
-        }
-
-        string? etat = EtatsAutorises.FirstOrDefault(
-            valeur => string.Equals(
-                valeur,
-                saisie.Etat?.Trim(),
-                StringComparison.OrdinalIgnoreCase));
-
-        if (etat is null)
-        {
-            return Results.BadRequest(new { erreur = "État invalide." });
-        }
-
-        bool modifie = await depot.ChangerEtatAsync(
-            id.ToLowerInvariant(), etat, ct);
-
-        if (!modifie)
-        {
-            return Results.NotFound();
-        }
-
-        return Results.NoContent();
+        g.MapPut("/{id}/etat",async (string id,ChangementEtatRequest req,IncidentRepository d,CancellationToken ct)=>{
+            if(!InterventionEndpoints.IdValide(id))return Results.BadRequest(new {erreur="Identifiant invalide."});
+            string? etat=new[]{"Validé","Refusé","Assigné","En cours"}.FirstOrDefault(e=>string.Equals(e,req.Etat?.Trim(),StringComparison.OrdinalIgnoreCase));
+            if(etat is null)return Results.BadRequest(new {erreur="État invalide. Utilisez l'API de validation pour résoudre."});
+            id=id.ToLowerInvariant();
+            if(await d.ChangerEtatAsync(id,etat,ct))return Results.NoContent();
+            if(await d.LireAsync(id,ct) is null)return Results.NotFound();
+            return Results.Conflict(new {erreur="Transition interdite ou photo avant manquante."});
+        });
+        return g;
     }
 }
-
-internal sealed record ChangementEtatRequest(string? Etat);
+record ChangementEtatRequest(string? Etat);
