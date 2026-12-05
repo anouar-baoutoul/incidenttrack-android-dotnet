@@ -69,6 +69,22 @@ sealed class IncidentRepository
         await commande.ExecuteNonQueryAsync(ct);
         return incident;
     }
+public async Task<bool> ChangerEtatAsync(
+    string id,
+    string etat,
+    CancellationToken ct)
+{
+    using var db = Ouvrir();
+    using var commande = db.CreateCommand();
+
+    commande.CommandText =
+        "UPDATE incidents SET etat = $etat WHERE id = $id";
+
+    commande.Parameters.AddWithValue("$etat", etat);
+    commande.Parameters.AddWithValue("$id", id);
+
+    return await commande.ExecuteNonQueryAsync(ct) > 0;
+}
 
     private static Incident Convertir(SqliteDataReader lecteur) =>
         new(lecteur.GetString(0), lecteur.GetString(1), lecteur.GetString(2), lecteur.GetString(3),

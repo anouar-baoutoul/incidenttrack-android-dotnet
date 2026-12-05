@@ -14,6 +14,9 @@ app.MapGet("/", () => Results.Redirect("/api/incidents"));
 
 var incidents = app.MapGroup("/api/incidents");
 
+// Active la route de modification de l'état créée par Yassine
+incidents.MapIncidentEtatEndpoints();
+
 incidents.MapGet(
     "/",
     (IncidentRepository depot, CancellationToken ct) =>
