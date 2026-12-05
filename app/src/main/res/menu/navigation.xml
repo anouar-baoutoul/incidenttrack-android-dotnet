@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+Projet : Gestion des incidents
+Fichier : navigation.xml
+Description : Actions de la barre de titre
+Responsable(s) :
+- Mguadda Yassine
+-->
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@+id/reload" android:title="@string/refresh"/>
+    <item android:id="@+id/switch_space" android:title="@string/change"/>
+    <item android:id="@+id/filtre_urgence" android:title="@string/filtre_urgence" android:visible="false"/>
+</menu>
