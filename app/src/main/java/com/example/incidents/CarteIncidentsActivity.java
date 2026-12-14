@@ -22,7 +22,7 @@ import java.util.Map;
 
 public class CarteIncidentsActivity extends Ecran {
 
-    // ───────────────────────────── Constantes ─────────────────────────────
+  
 
     private static final String SCHEMA_INCIDENT = "incident";
     private static final String PREFIXE_LIEN = SCHEMA_INCIDENT + "://fiche/";
@@ -30,7 +30,7 @@ public class CarteIncidentsActivity extends Ecran {
     private static final String URL_OPENSTREETMAP =
             "https://www.openstreetmap.org/?mlat=%.6f&mlon=%.6f#map=17/%.6f/%.6f";
 
-    // Placement des points, en pourcentage de la carte
+  
     private static final int MARGE = 10;
     private static final int ZONE_UTILE = 80;
     private static final int CENTRE = 50;
@@ -54,7 +54,7 @@ public class CarteIncidentsActivity extends Ecran {
                     + "</style>"
                     + "<h3>Carte des coordonnées GPS</h3><p>";
 
-    // ─────────────────────────────── Modèle ───────────────────────────────
+ 
 
 
     private static final class PointCarte {
