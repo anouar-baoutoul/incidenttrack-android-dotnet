@@ -71,6 +71,7 @@ Responsable(s) :
   <string name="working">En cours</string>
   <string name="resolved">Résolu</string>
   <string name="refused">Refusé</string>
+
   <string-array name="categories">
     <item>Voirie</item>
     <item>Éclairage public</item>
@@ -78,11 +79,13 @@ Responsable(s) :
     <item>Fuite d’eau</item>
     <item>Autre</item>
   </string-array>
+
   <string-array name="priorites">
     <item>Faible</item>
     <item>Moyenne</item>
     <item>Élevée</item>
   </string-array>
+
   <string name="filtre_urgence">Filtrer par urgence</string>
   <string name="toutes_urgences">Toutes les urgences</string>
   <string name="resultat_filtre">Urgence %1$s · Incidents affichés : %2$d</string>

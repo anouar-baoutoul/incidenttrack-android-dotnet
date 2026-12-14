@@ -81,28 +81,54 @@ final class IncidentApi {
         corps.put("etat", etat);
         requete("/" + android.net.Uri.encode(id) + "/etat", "PUT", corps);
     }
-    JSONObject preuves(String id) throws Exception { return new JSONObject(requete("/" + android.net.Uri.encode(id) + "/preuves", "GET", null)); }
-    void photoAvant(String id, String photo) throws Exception { requete("/"+android.net.Uri.encode(id)+"/avant", "PUT", new JSONObject().put("photo",photo)); }
-    void soumettre(String id,String photo,String commentaire) throws Exception { requete("/"+android.net.Uri.encode(id)+"/intervention", "PUT", new JSONObject().put("photoApres",photo).put("commentaire",commentaire)); }
-    void valider(String id,boolean valide) throws Exception { requete("/"+android.net.Uri.encode(id)+"/validation", "PUT", new JSONObject().put("valide",valide)); }
-    void inscrire(String email,String password) throws Exception {appel(host+"/api/auth/register","POST",new JSONObject().put("email",email).put("password",password),false);}
+    JSONObject preuves(String id) throws Exception {
+        return new JSONObject(requete("/" + android.net.Uri.encode(id) + "/preuves", "GET", null)); }
+    void photoAvant(String id, String photo) throws Exception {
+        requete("/"+android.net.Uri.encode(id)+"/avant", "PUT", new JSONObject().put("photo",photo)); }
+    void soumettre(String id,String photo,String commentaire) throws Exception {
+        requete("/"+android.net.Uri.encode(id)+"/intervention", "PUT", new JSONObject().put("photoApres",photo).put("commentaire",commentaire)); }
+    void valider(String id,boolean valide) throws Exception {
+        requete("/"+android.net.Uri.encode(id)+"/validation", "PUT", new JSONObject().put("valide",valide)); }
+    void inscrire(String email,String password) throws Exception {
+        appel(host+"/api/auth/register","POST",new JSONObject().put("email",email).put("password",password),false);
+    }
     void connecter(String email,String password,String roleAttendu) throws Exception {
         JSONObject r=new JSONObject(appel(host+"/api/auth/login","POST",new JSONObject().put("email",email).put("password",password),false));
         if(!roleAttendu.equals(r.getString("role")))throw new IOException("Ce compte ne correspond pas à cet espace.");
         if(!host.equals(server))throw new IOException("Le serveur a changé.");
         session=new Session(host,r.getString("token"),r.getString("role"));
     }
-    void tester() throws Exception {appel(host+"/health","GET",null,false);}
-    JSONArray techniciens() throws Exception {return new JSONArray(appel(host+"/api/auth/techniciens","GET",null,true));}
-    void creerTechnicien(String email,String password) throws Exception {appel(host+"/api/auth/techniciens","POST",new JSONObject().put("email",email).put("password",password),true);}
-    void affecter(String id,String tech) throws Exception {requete("/"+android.net.Uri.encode(id)+"/affectation","PUT",new JSONObject().put("technicienId",tech));}
-    JSONArray historique(String id) throws Exception {return new JSONArray(requete("/"+android.net.Uri.encode(id)+"/historique","GET",null));}
-    JSONArray notifications() throws Exception {return new JSONArray(appel(host+"/api/notifications","GET",null,true));}
-    JSONArray gestionTechniciens() throws Exception {return new JSONArray(appel(host+"/api/gestion/techniciens/","GET",null,true));}
-    void activerTechnicien(String id,boolean actif) throws Exception {appel(host+"/api/gestion/techniciens/"+android.net.Uri.encode(id)+"/actif","PUT",new JSONObject().put("actif",actif),true);}
-    void resetTechnicien(String id,String pass) throws Exception {appel(host+"/api/gestion/techniciens/"+android.net.Uri.encode(id)+"/mot-de-passe","PUT",new JSONObject().put("password",pass),true);}
-    JSONObject statistiques() throws Exception {return new JSONObject(appel(host+"/api/statistiques","GET",null,true));}
-    private String requete(String chemin,String methode,JSONObject corps) throws IOException {return appel(urlApi+chemin,methode,corps,true);}
+    void tester() throws Exception {
+        appel(host+"/health","GET",null,false);
+    }
+    JSONArray techniciens() throws Exception {
+        return new JSONArray(appel(host+"/api/auth/techniciens","GET",null,true));
+    }
+    void creerTechnicien(String email,String password) throws Exception {
+        appel(host+"/api/auth/techniciens","POST",new JSONObject().put("email",email).put("password",password),true);
+    }
+    void affecter(String id,String tech) throws Exception {
+        requete("/"+android.net.Uri.encode(id)+"/affectation","PUT",new JSONObject().put("technicienId",tech));
+    }
+    JSONArray historique(String id) throws Exception {
+        return new JSONArray(requete("/"+android.net.Uri.encode(id)+"/historique","GET",null));
+    }
+    JSONArray notifications() throws Exception {
+        return new JSONArray(appel(host+"/api/notifications","GET",null,true));
+    }
+    JSONArray gestionTechniciens() throws Exception {
+        return new JSONArray(appel(host+"/api/gestion/techniciens/","GET",null,true));
+    }
+    void activerTechnicien(String id,boolean actif) throws Exception {
+        appel(host+"/api/gestion/techniciens/"+android.net.Uri.encode(id)+"/actif","PUT",new JSONObject().put("actif",actif),true);
+    }
+    void resetTechnicien(String id,String pass) throws Exception {
+        appel(host+"/api/gestion/techniciens/"+android.net.Uri.encode(id)+"/mot-de-passe","PUT",new JSONObject().put("password",pass),true);}
+    JSONObject statistiques() throws Exception {
+        return new JSONObject(appel(host+"/api/statistiques","GET",null,true));}
+    private String requete(String chemin,String methode,JSONObject corps) throws IOException {
+        return appel(urlApi+chemin,methode,corps,true);
+    }
     private String appel(String url,String methode,JSONObject corps,boolean protege) throws IOException {
         Session courant=session;
         if(protege&&(courant==null||!courant.host.equals(host)))throw new HttpErreur(401);

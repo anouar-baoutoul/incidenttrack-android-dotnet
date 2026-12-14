@@ -34,7 +34,8 @@ abstract class ListeActivity extends Ecran {
         summary = findViewById(R.id.it_summary);
         ListView liste = findViewById(R.id.list);
         adapter = new ArrayAdapter<JSONObject>(this, R.layout.item_incident, visibles) {
-            @Override public View getView(int position, View convertView, ViewGroup parent) {
+            @Override
+            public View getView(int position, View convertView, ViewGroup parent) {
                 View ligne = convertView;
                 if (ligne == null) ligne = getLayoutInflater().inflate(R.layout.item_incident, parent, false);
                 JSONObject incident = getItem(position);
@@ -71,7 +72,10 @@ abstract class ListeActivity extends Ecran {
         });
         click(R.id.refresh, this::refresh);
     }
-    @Override protected void onResume() { super.onResume(); refresh(); }
+    @Override protected void onResume() {
+        super.onResume();
+        refresh();
+    }
     @Override void refresh() {
         info.setText(R.string.loading);
         request(() -> new IncidentApi().lister(), this::afficher, () -> {
@@ -117,9 +121,12 @@ abstract class ListeActivity extends Ecran {
         return super.onPrepareOptionsMenu(menu);
     }
     @Override public boolean onOptionsItemSelected(MenuItem item) {
-        if(item.getItemId()==8502){filtrer();return true;}
-        if(item.getItemId()==8503){exporter();return true;}
-        if (item.getItemId()!=R.id.filtre_urgence) return super.onOptionsItemSelected(item);
+        if(item.getItemId()==8502){
+            filtrer();return true;}
+        if(item.getItemId()==8503){
+            exporter();return true;}
+        if (item.getItemId()!=R.id.filtre_urgence)
+            return super.onOptionsItemSelected(item);
         String[] niveaux=getResources().getStringArray(R.array.priorites);
         String[] choix=new String[niveaux.length+1];
         choix[0]=getString(R.string.toutes_urgences);
@@ -131,7 +138,13 @@ abstract class ListeActivity extends Ecran {
                 }).setNegativeButton(R.string.cancel,null).show();
         return true;
     }
-    private void filtrer(){LinearLayout l=new LinearLayout(this);l.setOrientation(LinearLayout.VERTICAL);EditText q=new EditText(this);q.setSingleLine();q.setHint("Description, lieu ou catégorie");q.setText(recherche);l.addView(q);Spinner s=new Spinner(this);String[] etats={"Tous les états","Signalé","Validé","Assigné","En cours","À valider","Résolu","Refusé"};ArrayAdapter<String> a=new ArrayAdapter<>(this,android.R.layout.simple_spinner_dropdown_item,etats);s.setAdapter(a);s.setSelection(Math.max(0,java.util.Arrays.asList(etats).indexOf(statutFiltre)));l.addView(s);new AlertDialog.Builder(this).setTitle("Recherche et statut").setView(l).setNegativeButton("Annuler",null).setNeutralButton("Effacer",(d,w)->{recherche="";statutFiltre="";urgence="";appliquerFiltre();}).setPositiveButton("Appliquer",(d,w)->{recherche=q.getText().toString().trim();statutFiltre=s.getSelectedItemPosition()==0?"":s.getSelectedItem().toString();appliquerFiltre();}).show();}
+    private void filtrer(){
+        LinearLayout l=new LinearLayout(this);
+        l.setOrientation(LinearLayout.VERTICAL);
+        EditText q=new EditText(this);q.setSingleLine();
+        q.setHint("Description, lieu ou catégorie");
+        q.setText(recherche);l.addView(q);
+        Spinner s=new Spinner(this);String[] etats={"Tous les états","Signalé","Validé","Assigné","En cours","À valider","Résolu","Refusé"};ArrayAdapter<String> a=new ArrayAdapter<>(this,android.R.layout.simple_spinner_dropdown_item,etats);s.setAdapter(a);s.setSelection(Math.max(0,java.util.Arrays.asList(etats).indexOf(statutFiltre)));l.addView(s);new AlertDialog.Builder(this).setTitle("Recherche et statut").setView(l).setNegativeButton("Annuler",null).setNeutralButton("Effacer",(d,w)->{recherche="";statutFiltre="";urgence="";appliquerFiltre();}).setPositiveButton("Appliquer",(d,w)->{recherche=q.getText().toString().trim();statutFiltre=s.getSelectedItemPosition()==0?"":s.getSelectedItem().toString();appliquerFiltre();}).show();}
     private void exporter(){if(visibles.isEmpty()){Toast.makeText(this,"Aucun incident à exporter",Toast.LENGTH_SHORT).show();return;}new AlertDialog.Builder(this).setTitle("Exporter les incidents affichés ?").setMessage("Le PDF contient les descriptions et les lieux. Enregistre-le dans un emplacement privé. Les photos ne sont pas incluses.").setNegativeButton("Annuler",null).setPositiveButton("Exporter",(d,w)->{exportRows=new ArrayList<>(visibles);android.content.Intent intent=new android.content.Intent(android.content.Intent.ACTION_CREATE_DOCUMENT).addCategory(android.content.Intent.CATEGORY_OPENABLE).setType("application/pdf").putExtra(android.content.Intent.EXTRA_TITLE,"IncidentTrack-incidents.pdf");try{startActivityForResult(intent,EXPORT_PDF);}catch(Exception e){message(R.string.failure);}}).show();}
     @Override protected void onActivityResult(int req,int res,android.content.Intent data){super.onActivityResult(req,res,data);if(req==EXPORT_PDF&&res==RESULT_OK&&data!=null&&data.getData()!=null&&exportRows!=null&&role()!=null){final ArrayList<JSONObject> rows=exportRows;final android.net.Uri uri=data.getData();exportRows=null;request(()->{ExportIncidentsPdf.ecrire(this,uri,rows);return true;},ok->Toast.makeText(this,"PDF enregistré",Toast.LENGTH_LONG).show(),()->message(R.string.failure));}}
     @Override protected void onSaveInstanceState(Bundle state) {

@@ -1,23 +1,27 @@
 /*
- * Projet : Gestion des incidents
- * Fichier : Demo.java
- * Description : Collection fictive et historique sur le téléphone
- * Responsable(s) :
- * - Talibi Adam
+- Projet : Gestion des incidents
+- Fichier : Demo.java
+- Description : Collection fictive et historique sur le téléphone
+- Responsable(s) :
+- - Talibi Adam
  */
 package com.example.incidents;
+
 import android.content.*;
 import android.database.Cursor;
 import android.database.sqlite.*;
 import java.util.HashMap;
 import org.json.*;
 import java.util.UUID;
+
 final class Demo {
+
     private final Database helper;
     private final HashMap<String, String> original = new HashMap<>();
     final JSONArray rows = new JSONArray();
 
     private static class Database extends SQLiteOpenHelper {
+
         private final Context context;
 
         Database(Context context) {
@@ -25,7 +29,8 @@ final class Demo {
             this.context = context;
         }
 
-        @Override public void onCreate(SQLiteDatabase db) {
+        @Override
+        public void onCreate(SQLiteDatabase db) {
             db.execSQL("CREATE TABLE incidents (id TEXT PRIMARY KEY NOT NULL, contenu TEXT NOT NULL)");
             SharedPreferences ancien = context.getSharedPreferences("incidents_g4", 0);
             try {
@@ -46,10 +51,13 @@ final class Demo {
                     JSONObject row = initial.getJSONObject(i);
                     db.execSQL("INSERT INTO incidents VALUES (?,?)", new Object[]{row.getString("id"), row.toString()});
                 }
-            } catch (JSONException e) { throw new IllegalStateException(e); }
+            } catch (JSONException e) {
+                throw new IllegalStateException(e);
+            }
         }
 
-        @Override public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
+        @Override
+        public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
             throw new IllegalStateException("Version de base inconnue");
         }
     }
@@ -62,29 +70,46 @@ final class Demo {
                 rows.put(new JSONObject(data));
                 original.put(cursor.getString(0), data);
             }
-        } catch (JSONException e) { throw new IllegalStateException(e); }
-        finally { helper.close(); }
+        } catch (JSONException e) {
+            throw new IllegalStateException(e);
+        } finally {
+            helper.close();
+        }
     }
-    JSONObject create(String desc,String lieu,String cat,String urgence) throws JSONException {
+
+    JSONObject create(String desc, String lieu, String cat, String urgence) throws JSONException {
         JSONObject row = nouveau(desc, lieu, cat, urgence);
         rows.put(row);
         return row;
     }
-    private static JSONObject nouveau(String desc,String lieu,String cat,String urgence) throws JSONException {
-        JSONObject r=new JSONObject().put("id",UUID.randomUUID().toString()).put("description",desc)
-          .put("localisation",lieu).put("categorie",cat).put("urgence",urgence).put("owner","citoyen")
-          .put("created",System.currentTimeMillis()).put("history",new JSONArray());
-        transition(r,"Signalé"); return r;
+
+    private static JSONObject nouveau(String desc, String lieu, String cat, String urgence) throws JSONException {
+        JSONObject r = new JSONObject()
+                .put("id", UUID.randomUUID().toString())
+                .put("description", desc)
+                .put("localisation", lieu)
+                .put("categorie", cat)
+                .put("urgence", urgence)
+                .put("owner", "citoyen")
+                .put("created", System.currentTimeMillis())
+                .put("history", new JSONArray());
+        transition(r, "Signalé");
+        return r;
     }
-    static void transition(JSONObject r,String state) throws JSONException {
-        r.put("etat",state);
-        r.getJSONArray("history").put(state+" · "+java.text.DateFormat.getDateTimeInstance().format(new java.util.Date()));
-        if("Résolu".equals(state)) r.put("finished",System.currentTimeMillis());
+
+    static void transition(JSONObject r, String state) throws JSONException {
+        r.put("etat", state);
+        r.getJSONArray("history").put(state + " · " + java.text.DateFormat.getDateTimeInstance().format(new java.util.Date()));
+        if ("Résolu".equals(state)) r.put("finished", System.currentTimeMillis());
     }
-    JSONObject find(String id){
-        for(int i=0;i<rows.length();i++) if(rows.optJSONObject(i).optString("id").equals(id))return rows.optJSONObject(i);
+
+    JSONObject find(String id) {
+        for (int i = 0; i < rows.length(); i++) {
+            if (rows.optJSONObject(i).optString("id").equals(id)) return rows.optJSONObject(i);
+        }
         return null;
     }
+
     void save() {
         SQLiteDatabase db = helper.getWritableDatabase();
         HashMap<String, String> changes = new HashMap<>();

@@ -1,50 +1,457 @@
 /* Projet : Gestion des incidents | Responsable initial : Talibi Adam */
 package com.example.incidents;
-import android.app.*;
-import android.os.Bundle;
-import android.content.*;
+
+import android.app.AlertDialog;
+import android.content.Intent;
 import android.graphics.Color;
-import android.widget.*;
-import org.json.*;
+import android.net.Uri;
+import android.os.Bundle;
+import android.text.InputFilter;
+import android.text.InputType;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
+
 import java.io.File;
+import java.util.concurrent.Callable;
+
 
 public class DetailIncidentActivity extends Ecran {
-    private LinearLayout actions;private TextView info;private String key;private JSONObject row,preuves;
-    private boolean pending;private String afterPath,commentaire="";private EditText edit;
-    @Override protected void onCreate(Bundle b){super.onCreate(b);setContentView(R.layout.activity_detail_incident);
-        actions=findViewById(R.id.actions);info=findViewById(R.id.info);click(R.id.back,this::finish);key=getIntent().getStringExtra("id");
-        if(b!=null){afterPath=b.getString("afterPath");commentaire=b.getString("commentaire","");}refresh();}
-    private void garderCommentaire(){if(edit!=null)commentaire=edit.getText().toString();}
-    @Override void refresh(){if(pending)return;garderCommentaire();pending=true;edit=null;actions.removeAllViews();info.setText(R.string.loading);
-        request(()->{IncidentApi api=new IncidentApi();return new JSONObject().put("incident",api.lire(key)).put("preuves",api.preuves(key));},r->{pending=false;row=r.getJSONObject("incident");preuves=r.getJSONObject("preuves");show();},()->{pending=false;info.setText(R.string.failure);});}
-    private String preuve(String k){return preuves.isNull(k)?null:preuves.optString(k,null);}
-    private int dp(int n){return (int)(n*getResources().getDisplayMetrics().density+0.5f);}
-    private void label(String t){TextView v=new TextView(this);v.setText(t);v.setTextSize(16);v.setTextColor(Color.parseColor("#173247"));v.setPadding(0,dp(14),0,dp(6));actions.addView(v);}
-    private void image(String title,String data){if(data==null)return;label(title);ImageView v=new ImageView(this);v.setContentDescription(title);v.setAdjustViewBounds(true);v.setMaxHeight(dp(260));PhotoIncident.afficher(v,data);actions.addView(v,new LinearLayout.LayoutParams(-1,-2));}
-    private void show(){actions.removeAllViews();edit=null;String state=ListeActivity.etat(row);
-        info.setText(row.optString("description")+"\n"+row.optString("localisation")+"\n\n"+state+" · "+row.optString("categorie","")+" · "+row.optString("urgence",""));
-        image("Photo du citoyen",preuve("photoCitoyen"));
-        button("Historique du signalement",()->request(()->new IncidentApi().historique(key),a->evenements(a,"Historique"),()->message(R.string.failure)));
-        boolean admin="admin".equals(role()),tech="tech".equals(role());
-        if(admin||tech){image("Photo avant",preuve("photoAvant"));if("À valider".equals(state)||"Résolu".equals(state)){image("Photo après",preuve("photoApres"));if(preuve("commentaire")!=null)label("Commentaire : "+preuve("commentaire"));}}
-        if(admin){if("Signalé".equals(state)){step("Valider le signalement","Validé");step("Refuser le signalement","Refusé");}
-            if(!row.optBoolean("affecte") && ("Validé".equals(state)||"Assigné".equals(state)||"En cours".equals(state)))button("Affecter un technicien",this::affecter);
-            if("À valider".equals(state)&&preuve("photoAvant")!=null&&preuve("photoApres")!=null){button("Valider la résolution",()->confirm("Confirmer la réparation ?",()->{new IncidentApi().valider(key,true);return true;}));button("Retourner au technicien",()->confirm("Retourner cette intervention ?",()->{new IncidentApi().valider(key,false);return true;}));}}
-        if(tech){if("Assigné".equals(state)||"En cours".equals(state)){
-            if(preuve("photoAvant")==null||"Assigné".equals(state)){label("Preuve avant réparation");button("Photo avant",()->pick(1));}
-            if("Assigné".equals(state)&&preuve("photoAvant")!=null)step("Démarrer l'intervention","En cours");
-            if("En cours".equals(state)){label("Preuve après réparation");button("Photo après",()->pick(2));if(afterPath!=null){ImageView v=new ImageView(this);v.setAdjustViewBounds(true);v.setMaxHeight(dp(260));v.setContentDescription("Photo après sélectionnée");v.setImageURI(android.net.Uri.fromFile(new File(afterPath)));actions.addView(v,new LinearLayout.LayoutParams(-1,-2));}
-                edit=new EditText(this);edit.setHint("Décrivez les travaux réalisés");edit.setText(commentaire);edit.setInputType(android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE);edit.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(1000)});actions.addView(edit,new LinearLayout.LayoutParams(-1,-2));
-                button("Envoyer pour validation",()->{garderCommentaire();if(preuve("photoAvant")==null||afterPath==null||commentaire.trim().isEmpty()){Toast.makeText(this,"Les deux photos et le commentaire sont obligatoires.",Toast.LENGTH_LONG).show();return;}String path=afterPath,c=commentaire.trim();confirm("Envoyer les preuves ?",()->{new IncidentApi().soumettre(key,PhotoIncident.lire(path),c);return true;});});}
-        }else if("À valider".equals(state))label("Dossier envoyé. En attente de validation administrateur.");}
+
+
+    private static final String ROLE_ADMIN = "admin";
+    private static final String ROLE_TECHNICIEN = "tech";
+
+    private static final String ETAT_SIGNALE = "Signalé";
+    private static final String ETAT_VALIDE = "Validé";
+    private static final String ETAT_REFUSE = "Refusé";
+    private static final String ETAT_ASSIGNE = "Assigné";
+    private static final String ETAT_EN_COURS = "En cours";
+    private static final String ETAT_A_VALIDER = "À valider";
+    private static final String ETAT_RESOLU = "Résolu";
+
+    /** Codes de requête : galerie = type de photo, caméra = type + décalage. */
+    private static final int PHOTO_AVANT = 1;
+    private static final int PHOTO_APRES = 2;
+    private static final int DECALAGE_CAMERA = 10;
+
+    private static final int LONGUEUR_MAX_COMMENTAIRE = 1000;
+    private static final int HAUTEUR_MAX_IMAGE_DP = 260;
+
+
+    private LinearLayout actions;
+    private TextView info;
+    private EditText champCommentaire;
+
+    // Données
+    private String incidentId;
+    private JSONObject incident;
+    private JSONObject preuves;
+
+
+    private boolean pending;
+    private String cheminPhotoApres;
+    private String commentaire = "";
+
+
+    @Override
+    protected void onCreate(Bundle savedState) {
+        super.onCreate(savedState);
+        setContentView(R.layout.activity_detail_incident);
+
+        actions = findViewById(R.id.actions);
+        info = findViewById(R.id.info);
+        click(R.id.back, this::finish);
+        incidentId = getIntent().getStringExtra("id");
+
+        if (savedState != null) {
+            cheminPhotoApres = savedState.getString("afterPath");
+            commentaire = savedState.getString("commentaire", "");
+        }
+        refresh();
     }
-    private void affecter(){request(()->new IncidentApi().techniciens(),a->{if(a.length()==0){new AlertDialog.Builder(this).setMessage("Créez d’abord un compte technicien dans le menu administrateur.").setPositiveButton("OK",null).show();return;}String[] noms=new String[a.length()],ids=new String[a.length()];for(int i=0;i<a.length();i++){JSONObject u=a.getJSONObject(i);noms[i]=u.getString("email");ids[i]=u.getString("id");}new AlertDialog.Builder(this).setTitle("Choisir un technicien").setItems(noms,(d,w)->confirm("Confirmer l’affectation à "+noms[w]+" ?",()->{new IncidentApi().affecter(key,ids[w]);return true;})).setNegativeButton("Annuler",null).show();},()->message(R.string.failure));}
-    private void pick(int kind){if(pending)return;garderCommentaire();new AlertDialog.Builder(this).setTitle(kind==1?"Photo avant":"Photo après").setItems(new String[]{"Choisir dans la galerie","Prendre une photo"},(d,w)->{try{if(w==0)PhotoIncident.choisir(this,kind);else PhotoIncident.camera(this,kind+10);}catch(Exception e){message(R.string.photo_error);}}).show();}
-    @Override protected void onActivityResult(int req,int res,Intent data){super.onActivityResult(req,res,data);if(res!=RESULT_OK||data==null||pending)return;int kind=req>10?req-10:req;if(kind!=1&&kind!=2)return;garderCommentaire();pending=true;actions.removeAllViews();edit=null;
-        request(()->{String encoded=PhotoIncident.encoder(this,data);if(kind==1){new IncidentApi().photoAvant(key,encoded);return "";}return PhotoIncident.stocker(this,encoded);},p->{pending=false;if(kind==2){if(afterPath!=null)new File(afterPath).delete();afterPath=p;}refresh();},()->{pending=false;message(R.string.photo_error);refresh();});}
-    private void step(String label,String state){button(label,()->confirm("Confirmer cette modification ?",()->{new IncidentApi().changerEtat(key,state);return true;}));}
-    private void confirm(String text,java.util.concurrent.Callable<Boolean> call){new AlertDialog.Builder(this).setMessage(text).setNegativeButton(R.string.cancel,null).setPositiveButton(android.R.string.ok,(d,w)->mutate(call)).show();}
-    private void mutate(java.util.concurrent.Callable<Boolean> call){if(pending)return;garderCommentaire();pending=true;edit=null;actions.removeAllViews();info.setText(R.string.loading);request(call,ok->{pending=false;refresh();},()->{pending=false;message(R.string.failure);refresh();});}
-    private void button(String label,Runnable run){Button b=new Button(this);b.setText(label);b.setAllCaps(false);b.setMinHeight(dp(50));b.setTextColor(getColor(R.color.ink));b.setBackgroundResource(R.drawable.bg_button_secondary);LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.topMargin=dp(8);actions.addView(b,p);b.setOnClickListener(v->run.run());}
-    @Override protected void onSaveInstanceState(Bundle b){super.onSaveInstanceState(b);garderCommentaire();b.putString("afterPath",afterPath);b.putString("commentaire",commentaire);}
+
+    @Override
+    protected void onSaveInstanceState(Bundle state) {
+        super.onSaveInstanceState(state);
+        memoriserCommentaire();
+        state.putString("afterPath", cheminPhotoApres);
+        state.putString("commentaire", commentaire);
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (resultCode != RESULT_OK || data == null || pending) return;
+
+        int type = requestCode > DECALAGE_CAMERA ? requestCode - DECALAGE_CAMERA : requestCode;
+        if (type != PHOTO_AVANT && type != PHOTO_APRES) return;
+
+        enregistrerPhoto(type, data);
+    }
+
+
+
+    @Override
+    void refresh() {
+        if (pending) return;
+        verrouillerEcran();
+        info.setText(R.string.loading);
+
+        request(() -> {
+            IncidentApi api = new IncidentApi();
+            return new JSONObject()
+                    .put("incident", api.lire(incidentId))
+                    .put("preuves", api.preuves(incidentId));
+        }, resultat -> {
+            pending = false;
+            incident = resultat.getJSONObject("incident");
+            preuves = resultat.getJSONObject("preuves");
+            afficherEcran();
+        }, () -> {
+            pending = false;
+            info.setText(R.string.failure);
+        });
+    }
+
+
+
+    private void afficherEcran() {
+        actions.removeAllViews();
+        champCommentaire = null;
+
+        String etat = ListeActivity.etat(incident);
+        afficherResume(etat);
+        ajouterImage("Photo du citoyen", preuve("photoCitoyen"));
+        ajouterBouton("Historique du signalement", this::ouvrirHistorique);
+
+        boolean estAdmin = ROLE_ADMIN.equals(role());
+        boolean estTechnicien = ROLE_TECHNICIEN.equals(role());
+
+        if (estAdmin || estTechnicien) afficherPreuves(etat);
+        if (estAdmin) afficherActionsAdmin(etat);
+        if (estTechnicien) afficherActionsTechnicien(etat);
+    }
+
+    private void afficherResume(String etat) {
+        info.setText(incident.optString("description") + "\n"
+                + incident.optString("localisation") + "\n\n"
+                + etat + " · " + incident.optString("categorie", "")
+                + " · " + incident.optString("urgence", ""));
+    }
+
+    private void afficherPreuves(String etat) {
+        ajouterImage("Photo avant", preuve("photoAvant"));
+
+        if (ETAT_A_VALIDER.equals(etat) || ETAT_RESOLU.equals(etat)) {
+            ajouterImage("Photo après", preuve("photoApres"));
+
+            String texte = preuve("commentaire");
+            if (texte != null) ajouterTexte("Commentaire : " + texte);
+        }
+    }
+
+    private void afficherActionsAdmin(String etat) {
+        if (ETAT_SIGNALE.equals(etat)) {
+            ajouterBoutonEtat("Valider le signalement", ETAT_VALIDE);
+            ajouterBoutonEtat("Refuser le signalement", ETAT_REFUSE);
+        }
+
+        boolean affectable = ETAT_VALIDE.equals(etat)
+                || ETAT_ASSIGNE.equals(etat)
+                || ETAT_EN_COURS.equals(etat);
+        if (affectable && !incident.optBoolean("affecte")) {
+            ajouterBouton("Affecter un technicien", this::affecter);
+        }
+
+        if (ETAT_A_VALIDER.equals(etat)
+                && preuve("photoAvant") != null
+                && preuve("photoApres") != null) {
+            ajouterBouton("Valider la résolution",
+                    () -> confirmerResolution("Confirmer la réparation ?", true));
+            ajouterBouton("Retourner au technicien",
+                    () -> confirmerResolution("Retourner cette intervention ?", false));
+        }
+    }
+
+    private void afficherActionsTechnicien(String etat) {
+        if (ETAT_A_VALIDER.equals(etat)) {
+            ajouterTexte("Dossier envoyé. En attente de validation administrateur.");
+            return;
+        }
+
+        boolean assigne = ETAT_ASSIGNE.equals(etat);
+        boolean enCours = ETAT_EN_COURS.equals(etat);
+        if (!assigne && !enCours) return;
+
+        boolean photoAvantPresente = preuve("photoAvant") != null;
+
+        if (assigne || !photoAvantPresente) {
+            ajouterTexte("Preuve avant réparation");
+            ajouterBouton("Photo avant", () -> choisirPhoto(PHOTO_AVANT));
+        }
+        if (assigne && photoAvantPresente) {
+            ajouterBoutonEtat("Démarrer l'intervention", ETAT_EN_COURS);
+        }
+        if (enCours) {
+            afficherFormulaireFin();
+        }
+    }
+
+    private void afficherFormulaireFin() {
+        ajouterTexte("Preuve après réparation");
+        ajouterBouton("Photo après", () -> choisirPhoto(PHOTO_APRES));
+        ajouterApercuPhotoApres();
+        ajouterChampCommentaire();
+        ajouterBouton("Envoyer pour validation", this::envoyerPourValidation);
+    }
+
+
+
+    private void ouvrirHistorique() {
+        request(() -> new IncidentApi().historique(incidentId),
+                historique -> evenements(historique, "Historique"),
+                () -> message(R.string.failure));
+    }
+
+
+    private void affecter() {
+        request(() -> new IncidentApi().techniciens(),
+                techniciens -> choisirTechnicien(techniciens),
+                () -> message(R.string.failure));
+    }
+
+    private void choisirTechnicien(JSONArray techniciens) throws JSONException {
+        if (techniciens.length() == 0) {
+            new AlertDialog.Builder(this)
+                    .setMessage("Créez d’abord un compte technicien dans le menu administrateur.")
+                    .setPositiveButton("OK", null)
+                    .show();
+            return;
+        }
+
+        String[] emails = new String[techniciens.length()];
+        String[] ids = new String[techniciens.length()];
+        for (int i = 0; i < techniciens.length(); i++) {
+            JSONObject technicien = techniciens.getJSONObject(i);
+            emails[i] = technicien.getString("email");
+            ids[i] = technicien.getString("id");
+        }
+
+        new AlertDialog.Builder(this)
+                .setTitle("Choisir un technicien")
+                .setItems(emails, (dialog, index) -> confirmerAffectation(emails[index], ids[index]))
+                .setNegativeButton("Annuler", null)
+                .show();
+    }
+
+    private void confirmerAffectation(String email, String technicienId) {
+        confirmer("Confirmer l’affectation à " + email + " ?", () -> {
+            new IncidentApi().affecter(incidentId, technicienId);
+            return true;
+        });
+    }
+
+    private void confirmerResolution(String question, boolean acceptee) {
+        confirmer(question, () -> {
+            new IncidentApi().valider(incidentId, acceptee);
+            return true;
+        });
+    }
+
+
+
+    private void choisirPhoto(int type) {
+        if (pending) return;
+        memoriserCommentaire();
+
+        String titre = type == PHOTO_AVANT ? "Photo avant" : "Photo après";
+        String[] sources = {"Choisir dans la galerie", "Prendre une photo"};
+
+        new AlertDialog.Builder(this)
+                .setTitle(titre)
+                .setItems(sources, (dialog, choix) -> {
+                    try {
+                        if (choix == 0) {
+                            PhotoIncident.choisir(this, type);
+                        } else {
+                            PhotoIncident.camera(this, type + DECALAGE_CAMERA);
+                        }
+                    } catch (Exception e) {
+                        message(R.string.photo_error);
+                    }
+                })
+                .show();
+    }
+
+
+    private void enregistrerPhoto(int type, Intent data) {
+        verrouillerEcran();
+
+        request(() -> {
+            String photo = PhotoIncident.encoder(this, data);
+            if (type == PHOTO_AVANT) {
+                new IncidentApi().photoAvant(incidentId, photo);
+                return "";
+            }
+            return PhotoIncident.stocker(this, photo);
+        }, chemin -> {
+            pending = false;
+            if (type == PHOTO_APRES) {
+                if (cheminPhotoApres != null) new File(cheminPhotoApres).delete();
+                cheminPhotoApres = chemin;
+            }
+            refresh();
+        }, () -> {
+            pending = false;
+            message(R.string.photo_error);
+            refresh();
+        });
+    }
+
+    private void envoyerPourValidation() {
+        memoriserCommentaire();
+        String texte = commentaire.trim();
+
+        if (preuve("photoAvant") == null || cheminPhotoApres == null || texte.isEmpty()) {
+            Toast.makeText(this, "Les deux photos et le commentaire sont obligatoires.",
+                    Toast.LENGTH_LONG).show();
+            return;
+        }
+
+        String chemin = cheminPhotoApres;
+        confirmer("Envoyer les preuves ?", () -> {
+            new IncidentApi().soumettre(incidentId, PhotoIncident.lire(chemin), texte);
+            return true;
+        });
+    }
+
+
+    private void confirmer(String question, Callable<Boolean> operation) {
+        new AlertDialog.Builder(this)
+                .setMessage(question)
+                .setNegativeButton(R.string.cancel, null)
+                .setPositiveButton(android.R.string.ok, (dialog, which) -> executer(operation))
+                .show();
+    }
+
+    private void executer(Callable<Boolean> operation) {
+        if (pending) return;
+        verrouillerEcran();
+        info.setText(R.string.loading);
+
+        request(operation, ok -> {
+            pending = false;
+            refresh();
+        }, () -> {
+            pending = false;
+            message(R.string.failure);
+            refresh();
+        });
+    }
+
+
+
+    private void ajouterTexte(String texte) {
+        TextView vue = new TextView(this);
+        vue.setText(texte);
+        vue.setTextSize(16);
+        vue.setTextColor(Color.parseColor("#173247"));
+        vue.setPadding(0, dp(14), 0, dp(6));
+        actions.addView(vue);
+    }
+
+    private void ajouterBouton(String libelle, Runnable action) {
+        Button bouton = new Button(this);
+        bouton.setText(libelle);
+        bouton.setAllCaps(false);
+        bouton.setMinHeight(dp(50));
+        bouton.setTextColor(getColor(R.color.ink));
+        bouton.setBackgroundResource(R.drawable.bg_button_secondary);
+        bouton.setOnClickListener(v -> action.run());
+
+        LinearLayout.LayoutParams parametres = pleineLargeur();
+        parametres.topMargin = dp(8);
+        actions.addView(bouton, parametres);
+    }
+
+
+    private void ajouterBoutonEtat(String libelle, String nouvelEtat) {
+        ajouterBouton(libelle, () -> confirmer("Confirmer cette modification ?", () -> {
+            new IncidentApi().changerEtat(incidentId, nouvelEtat);
+            return true;
+        }));
+    }
+
+    private void ajouterImage(String titre, String donnees) {
+        if (donnees == null) return;
+
+        ajouterTexte(titre);
+        ImageView vue = creerImageView(titre);
+        PhotoIncident.afficher(vue, donnees);
+        actions.addView(vue, pleineLargeur());
+    }
+
+    private void ajouterApercuPhotoApres() {
+        if (cheminPhotoApres == null) return;
+
+        ImageView apercu = creerImageView("Photo après sélectionnée");
+        apercu.setImageURI(Uri.fromFile(new File(cheminPhotoApres)));
+        actions.addView(apercu, pleineLargeur());
+    }
+
+    private void ajouterChampCommentaire() {
+        champCommentaire = new EditText(this);
+        champCommentaire.setHint("Décrivez les travaux réalisés");
+        champCommentaire.setText(commentaire);
+        champCommentaire.setInputType(
+                InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE);
+        champCommentaire.setFilters(new InputFilter[]{
+                new InputFilter.LengthFilter(LONGUEUR_MAX_COMMENTAIRE)
+        });
+        actions.addView(champCommentaire, pleineLargeur());
+    }
+
+    private ImageView creerImageView(String description) {
+        ImageView vue = new ImageView(this);
+        vue.setContentDescription(description);
+        vue.setAdjustViewBounds(true);
+        vue.setMaxHeight(dp(HAUTEUR_MAX_IMAGE_DP));
+        return vue;
+    }
+
+    private LinearLayout.LayoutParams pleineLargeur() {
+        return new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT);
+    }
+
+
+    private void verrouillerEcran() {
+        memoriserCommentaire();
+        pending = true;
+        champCommentaire = null;
+        actions.removeAllViews();
+    }
+
+    private void memoriserCommentaire() {
+        if (champCommentaire != null) {
+            commentaire = champCommentaire.getText().toString();
+        }
+    }
+
+    private String preuve(String cle) {
+        return preuves.isNull(cle) ? null : preuves.optString(cle, null);
+    }
+
+    private int dp(int valeur) {
+        return (int) (valeur * getResources().getDisplayMetrics().density + 0.5f);
+    }
 }
