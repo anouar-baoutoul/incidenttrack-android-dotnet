@@ -1,6 +1,4 @@
-D'accord Anouar, même chose pour FinalisationEndpoints.cs : code complet, bien structuré, bien espacé, même logique. Copie tout le bloc, puis Ctrl+A, Ctrl+V, Ctrl+S :
 
-csharp
 using System.Security.Claims;
 
 internal static class FinalisationEndpoints

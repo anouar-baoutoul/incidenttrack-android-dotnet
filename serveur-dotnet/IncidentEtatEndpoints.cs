@@ -1,6 +1,4 @@
-D'accord Anouar, même chose pour IncidentEtatEndpoints.cs : code complet, bien structuré, bien espacé, même logique. Copie tout le bloc, puis Ctrl+A, Ctrl+V, Ctrl+S :
 
-csharp
 using System.Security.Claims;
 
 // Projet : Gestion des incidents | Responsable initial : Yassine Mguadda
