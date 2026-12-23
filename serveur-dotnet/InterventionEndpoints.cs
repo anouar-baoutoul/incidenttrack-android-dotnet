@@ -1,6 +1,6 @@
+// Projet : Gestion des incidents | Preuves d'intervention | Responsable : Mguadda Yassine
 using System.Security.Claims;
 
-// Preuves d'intervention : API avec contrôle des rôles et des affectations.
 internal static class InterventionEndpoints
 {
     internal static bool IdValide(string id)

@@ -1,7 +1,6 @@
-
+// Projet : Gestion des incidents | Changement d'état des incidents | Responsable : Mguadda Yassine
 using System.Security.Claims;
 
-// Projet : Gestion des incidents | Responsable initial : Yassine Mguadda
 internal static class IncidentEtatEndpoints
 {
     internal static RouteGroupBuilder MapIncidentEtatEndpoints(this RouteGroupBuilder g)
@@ -53,6 +52,3 @@ internal static class IncidentEtatEndpoints
 }
 
 record ChangementEtatRequest(string? Etat);
-
-
-Rien n'a changé, Anouar : changement d'état Validé / Refusé par l'admin, En cours par le technicien, et résolution seulement par l'API de validation avec photo.

@@ -1,3 +1,4 @@
+// Projet : Gestion des incidents | Accès et historique SQLite | Responsable : Talibi Adam
 using Microsoft.Data.Sqlite;
 
 record AffectationRequest(string? TechnicienId);

@@ -1,3 +1,4 @@
+// Projet : Gestion des incidents | Comptes et mots de passe | Responsable : Baoutoul Anouar
 using Microsoft.Data.Sqlite;
 using System.Security.Cryptography;
 using System.Net.Mail;

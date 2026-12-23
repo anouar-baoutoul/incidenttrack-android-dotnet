@@ -1,3 +1,4 @@
+// Projet : Gestion des incidents | Statistiques SQLite | Responsable : Talibi Adam
 using Microsoft.Data.Sqlite;
 
 record Effectif(string Nom, long Nombre);

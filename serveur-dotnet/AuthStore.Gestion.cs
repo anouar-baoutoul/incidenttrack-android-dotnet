@@ -1,3 +1,4 @@
+// Projet : Gestion des incidents | Gestion des comptes et sessions | Responsable : Baoutoul Anouar
 using Microsoft.Data.Sqlite;
 using System.Security.Cryptography;
 

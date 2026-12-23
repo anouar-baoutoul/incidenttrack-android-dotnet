@@ -1,3 +1,4 @@
+// Projet : Gestion des incidents | Démarrage du serveur .NET | Responsable : Baoutoul Anouar
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.OpenApi;
 using Microsoft.IdentityModel.Tokens;
@@ -6,7 +7,6 @@ using System.Security.Cryptography;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.RateLimiting;
 
-// Projet : Gestion des incidents | Program.cs | Responsable initial : Baoutoul Anouar
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddEndpointsApiExplorer();

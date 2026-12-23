@@ -1,4 +1,4 @@
-
+// Projet : Gestion des incidents | Gestion des techniciens et statistiques | Responsable : Mguadda Yassine
 using System.Security.Claims;
 
 internal static class FinalisationEndpoints
@@ -44,6 +44,3 @@ internal static class FinalisationEndpoints
 
 record ActivationTechnicien(bool? Actif);
 record ResetTechnicien(string? Password);
-
-
-Rien n'a changé, Anouar : gestion des techniciens et statistiques réservées à l'admin, activation/désactivation et réinitialisation du mot de passe d'un technicien.
