@@ -1,19 +1,28 @@
 # IncidentTrack V3.0
 
 ![Version](https://img.shields.io/badge/Version-3.0.0-blue)
-![Android](https://img.shields.io/badge/Android-Java-green)
+![Android](https://img.shields.io/badge/Android-Java%2FXML-green)
 ![Backend](https://img.shields.io/badge/ASP.NET_Core-10-purple)
 ![Database](https://img.shields.io/badge/Database-SQLite-blue)
 ![Authentication](https://img.shields.io/badge/Authentication-JWT-orange)
 ![Status](https://img.shields.io/badge/Status-Academic_Project-success)
 
+**Application Android de signalement et de suivi des incidents urbains, avec serveur ASP.NET Core centralisé.**
+
+Projet académique — EMSI Marrakech, 4IIR, encadré par **Dr. Mohamed EL GHAZOUANI**.
+
+---
+
 ## 1. Présentation du projet
 
-**IncidentTrack** est une application mobile de gestion, de signalement et de suivi des incidents urbains.
+**IncidentTrack** permet de gérer le cycle complet d'un incident urbain :
 
-Elle permet aux citoyens de signaler des problèmes, aux administrateurs de coordonner leur traitement et aux techniciens de réaliser les interventions avec des preuves photographiques.
+- le **citoyen** signale un problème, avec photo et localisation ;
+- l'**administrateur** valide, affecte un technicien et contrôle les preuves ;
+- le **technicien** intervient, envoie la photo avant, la photo après et un commentaire ;
+- l'administrateur valide définitivement : l'incident devient **Résolu**.
 
-Le projet repose sur une architecture client-serveur centralisée utilisant Android, ASP.NET Core et SQLite.
+Architecture client-serveur centralisée : l'application Android ne touche jamais la base directement, elle passe par l'API REST du serveur .NET, qui seul accède à la base SQLite.
 
 ## 2. Télécharger l'application
 
@@ -28,11 +37,11 @@ Le fichier `app-debug.apk` permet d'installer la version de démonstration sur u
 | Technologie | Utilisation |
 |---|---|
 | Java | Développement Android |
-| XML | Interfaces graphiques |
+| XML | Interfaces graphiques Android |
 | Android Studio | Environnement de développement |
 | ASP.NET Core 10 | Serveur backend |
-| C# | Logique métier |
-| SQLite | Base de données centralisée |
+| C# | Logique métier du serveur |
+| SQLite | Base de données centralisée côté serveur |
 | JWT | Authentification et autorisation |
 | REST API | Communication client-serveur |
 | JSON | Échange de données |
@@ -45,16 +54,14 @@ Le fichier `app-debug.apk` permet d'installer la version de démonstration sur u
 ### Espace citoyen
 
 - Inscription et authentification.
-- Création de signalements.
-- Ajout de photos.
+- Création de signalements avec photo.
 - Localisation GPS.
 - Classification par catégorie et urgence.
-- Consultation de ses signalements.
-- Suivi de l'état des incidents.
+- Consultation et suivi de ses signalements.
 - Historique et notifications internes.
 - Recherche et filtrage.
 - Carte des incidents géolocalisés.
-- Export PDF.
+- Export PDF de la liste filtrée.
 
 ### Espace administrateur
 
@@ -63,12 +70,11 @@ Le fichier `app-debug.apk` permet d'installer la version de démonstration sur u
 - Validation ou refus des incidents.
 - Création des comptes techniciens.
 - Affectation nominative des interventions.
-- Activation et désactivation des comptes.
+- Activation et désactivation des comptes techniciens.
 - Réinitialisation des mots de passe.
 - Vérification des photos avant et après réparation.
 - Validation définitive des interventions.
-- Tableau de bord statistique.
-- Diagrammes circulaires et histogrammes.
+- Tableau de bord statistique : taux de résolution, répartition par statut, catégorie, urgence et technicien.
 - Recherche et export PDF.
 
 ### Espace technicien
@@ -77,47 +83,59 @@ Le fichier `app-debug.apk` permet d'installer la version de démonstration sur u
 - Consultation des interventions affectées.
 - Enregistrement de la photo avant réparation.
 - Démarrage de l'intervention.
-- Enregistrement de la photo après réparation.
-- Rédaction d'un commentaire.
+- Enregistrement de la photo après réparation et commentaire.
 - Envoi des preuves pour validation.
-- Consultation de l'historique.
-- Notifications internes.
+- Consultation de l'historique et notifications internes.
 - Carte GPS et export PDF.
 
-## 5. Identifiants de démonstration
+## 5. Comptes de démonstration
 
-Les identifiants suivants sont des exemples destinés exclusivement aux tests locaux et à la présentation académique.
+Les comptes se créent **localement**, aucun mot de passe n'est fourni dans ce dépôt :
 
-| Profil | Adresse e-mail | Mot de passe de démonstration |
-|---|---|---|
-| Administrateur | admin@incidenttrack.test | Incident@2026 |
-| Technicien | tech01@incidenttrack.test | Technicien@2026 |
-| Citoyen | citoyen@incidenttrack.test | Citoyen@2026 |
+1. **Administrateur** : créé au premier démarrage du serveur, avec l'email et le mot de passe choisis par l'utilisateur (voir étape 3 de l'installation).
+2. **Technicien** : créé depuis l'espace administrateur.
+3. **Citoyen** : créé depuis le formulaire d'inscription de l'application.
 
-**Attention :** ces comptes ne sont pas automatiquement fournis avec le dépôt. Ils doivent être créés lors de l'installation.
-
-- Le compte administrateur est créé au premier démarrage du serveur.
-- Le compte technicien est créé depuis l'espace administrateur.
-- Le compte citoyen est créé depuis le formulaire d'inscription.
-
-Ne jamais utiliser ces mots de passe publics dans un environnement réel.
+Règle commune : mot de passe de **12 à 128 caractères**, choisi par l'utilisateur, jamais publié ni poussé sur GitHub.
 
 ## 6. Architecture générale
 
 ```mermaid
 flowchart TD
-    A[Citoyen] --> D[Application Android]
+    A[Citoyen] --> D[Application Android Java/XML]
     B[Administrateur] --> D
     C[Technicien] --> D
     D <-->|REST API - JSON - JWT| E[ASP.NET Core 10]
-    E --> F[Authentification et autorisation]
+    E --> F[Authentification JWT]
     E --> G[Gestion des incidents]
     E --> H[Gestion des interventions]
     E --> I[Gestion des utilisateurs]
-    F --> J[(SQLite)]
+    F --> J[(SQLite centralisée)]
     G --> J
     H --> J
     I --> J
+```
+
+### Séquence simplifiée d'un incident
+
+```mermaid
+sequenceDiagram
+    participant Ci as Citoyen
+    participant An as Android
+    participant Api as API .NET
+    participant Db as SQLite
+    participant Ad as Administrateur
+    participant Te as Technicien
+    Ci->>An: Signalement + photo
+    An->>Api: POST /api/incidents (JWT)
+    Api->>Db: Enregistrement (Signalé)
+    Ad->>Api: Validation + affectation
+    Api->>Db: État Assigné
+    Te->>Api: Photo avant, En cours
+    Te->>Api: Photo après + commentaire
+    Api->>Db: État À valider
+    Ad->>Api: Validation finale
+    Api->>Db: État Résolu
 ```
 
 ## 7. Cycle de vie d'un incident
@@ -143,8 +161,7 @@ flowchart TD
 ### Prérequis
 
 - Git.
-- Android Studio.
-- SDK Android compatible avec le projet Gradle.
+- Android Studio et SDK Android compatible avec le projet Gradle.
 - JDK compatible avec Gradle.
 - SDK .NET 10.
 - Émulateur Android.
@@ -153,7 +170,6 @@ flowchart TD
 
 ```powershell
 git clone -b anouar-coding https://github.com/anouar-baoutoul/incidenttrack-android-dotnet.git
-
 cd incidenttrack-android-dotnet
 ```
 
@@ -161,25 +177,18 @@ cd incidenttrack-android-dotnet
 
 ```powershell
 dotnet restore .\serveur-dotnet\Incidents.Api.csproj
-
 dotnet build .\serveur-dotnet\Incidents.Api.csproj
 ```
 
 ### Étape 3 — Créer le compte administrateur
 
-Lors du premier lancement uniquement :
+Lors du premier lancement uniquement, choisir son propre email et mot de passe (12 caractères minimum), sans les écrire dans le code :
 
 ```powershell
-$env:IT_ADMIN_EMAIL = "admin@incidenttrack.test"
-
+$env:IT_ADMIN_EMAIL = "admin@incidenttrack.local"
 $secret = Read-Host "Mot de passe administrateur" -AsSecureString
-
 $env:IT_ADMIN_PASSWORD = [System.Net.NetworkCredential]::new('', $secret).Password
 ```
-
-Pour reproduire la démonstration locale, saisir le mot de passe administrateur indiqué dans la section 5.
-
-Le mot de passe doit contenir au minimum 12 caractères.
 
 ### Étape 4 — Démarrer le serveur
 
@@ -192,13 +201,10 @@ try {
 }
 ```
 
-Le serveur sera accessible à l'adresse :
+- Serveur : http://localhost:5081
+- Documentation Swagger : http://localhost:5081/swagger
 
-http://localhost:5081
-
-La documentation Swagger est accessible à l'adresse :
-
-http://localhost:5081/swagger/index.html
+Un seul serveur à la fois sur le port 5081 : arrêter l'ancien avec `Ctrl+C` avant de relancer.
 
 ### Étape 5 — Compiler Android
 
@@ -212,16 +218,14 @@ Dans un deuxième terminal, à la racine du projet :
 
 1. Ouvrir le projet dans Android Studio.
 2. Démarrer un émulateur Android.
-3. Cliquer sur Run.
-4. Ouvrir les paramètres du serveur dans IncidentTrack.
-5. Configurer l'adresse suivante :
+3. Cliquer sur **Run**.
+4. L'application joint le serveur de l'ordinateur via l'adresse de l'émulateur :
 
 ```
 http://10.0.2.2:5081
 ```
 
-6. Tester la connexion.
-7. Sélectionner un espace et se connecter.
+5. Créer le compte citoyen, puis se connecter dans l'espace voulu.
 
 ## 9. Génération du fichier APK
 
@@ -229,13 +233,9 @@ http://10.0.2.2:5081
 .\gradlew.bat assembleDebug
 ```
 
-Le fichier APK généré se trouve dans :
+APK généré : `app/build/outputs/apk/debug/app-debug.apk`
 
-```
-app/build/outputs/apk/debug/app-debug.apk
-```
-
-Pour ouvrir son dossier sous Windows :
+Ouvrir son dossier sous Windows :
 
 ```powershell
 explorer .\app\build\outputs\apk\debug
@@ -260,12 +260,15 @@ incidenttrack-android-dotnet/
 |   |-- Program.cs
 |   |-- AuthEndpoints.cs
 |   |-- AuthStore.cs
+|   |-- AuthStore.Gestion.cs
+|   |-- FinalisationEndpoints.cs
 |   |-- IncidentRepository.cs
 |   |-- IncidentRepository.Acces.cs
+|   |-- IncidentRepository.Statistiques.cs
 |   |-- IncidentEtatEndpoints.cs
 |   |-- InterventionEndpoints.cs
 |   |-- Incidents.Api.csproj
-|   |-- App_Data/ (généré localement)
+|   |-- App_Data/ (généré localement, base SQLite)
 |
 |-- gradlew.bat
 |-- GUIDE_AUTHENTIFICATION.md
@@ -275,98 +278,105 @@ incidenttrack-android-dotnet/
 
 ## 11. Principales routes REST API
 
-| Méthode | Endpoint | Description |
-|---|---|---|
-| GET | /health | Vérifier le serveur |
-| POST | /api/auth/register | Inscription citoyen |
-| POST | /api/auth/login | Authentification JWT |
-| GET | /api/auth/techniciens | Liste des techniciens |
-| POST | /api/auth/techniciens | Créer un technicien |
-| GET | /api/incidents | Liste des incidents autorisés |
-| POST | /api/incidents | Créer un signalement |
-| GET | /api/incidents/{id} | Consulter un incident |
-| PUT | /api/incidents/{id}/etat | Modifier l'état |
-| PUT | /api/incidents/{id}/affectation | Affecter un technicien |
-| PUT | /api/incidents/{id}/avant | Enregistrer la photo avant |
-| PUT | /api/incidents/{id}/intervention | Soumettre la réparation |
-| PUT | /api/incidents/{id}/validation | Valider la réparation |
-| GET | /api/incidents/{id}/preuves | Consulter les preuves |
-| GET | /api/incidents/{id}/historique | Consulter l'historique |
-| GET | /api/notifications | Consulter les notifications |
+| Méthode | Endpoint | Description | Accès |
+|---|---|---|---|
+| GET | `/health` | Vérifier le serveur | Public |
+| POST | `/api/auth/register` | Inscription citoyen | Public |
+| POST | `/api/auth/login` | Authentification JWT | Public |
+| GET | `/api/auth/techniciens` | Liste des techniciens | Admin |
+| POST | `/api/auth/techniciens` | Créer un technicien | Admin |
+| GET | `/api/gestion/techniciens` | Gestion des techniciens | Admin |
+| GET | `/api/statistiques` | Statistiques des incidents | Admin |
+| GET | `/api/incidents` | Liste des incidents autorisés | Connecté |
+| POST | `/api/incidents` | Créer un signalement | Citoyen |
+| GET | `/api/incidents/{id}` | Consulter un incident | Connecté |
+| PUT | `/api/incidents/{id}/etat` | Modifier l'état | Selon rôle |
+| PUT | `/api/incidents/{id}/affectation` | Affecter un technicien | Admin |
+| PUT | `/api/incidents/{id}/avant` | Enregistrer la photo avant | Technicien |
+| PUT | `/api/incidents/{id}/intervention` | Soumettre la réparation | Technicien |
+| PUT | `/api/incidents/{id}/validation` | Valider la réparation | Admin |
+| GET | `/api/incidents/{id}/preuves` | Consulter les preuves | Selon rôle |
+| GET | `/api/incidents/{id}/historique` | Consulter l'historique | Selon rôle |
+| GET | `/api/notifications` | Consulter les notifications | Connecté |
 
 La liste complète des routes est disponible dans Swagger.
 
 ## 12. Base de données SQLite
 
-La base est créée automatiquement au démarrage du serveur.
+Base créée automatiquement au démarrage du serveur :
 
 ```
 serveur-dotnet/App_Data/incidents.db
 ```
 
-Elle permet de stocker :
+Six tables :
 
-- Les utilisateurs.
-- Les incidents.
-- Les affectations.
-- Les interventions.
-- Les photos.
-- L'historique des changements d'état.
+| Table | Rôle |
+|---|---|
+| `utilisateurs` | Comptes, rôles, mots de passe hachés, version de session |
+| `incidents` | Signalements et leur état |
+| `interventions` | Interventions des techniciens |
+| `incident_photos` | Photos avant et après réparation |
+| `incident_acces` | Droits d'accès par incident et par rôle |
+| `incident_historique` | Historique des changements d'état |
 
-La base SQLite et ses données personnelles ne sont pas distribuées dans le dépôt GitHub.
+La base SQLite et ses données ne sont pas distribuées dans le dépôt GitHub.
 
 ## 13. Sécurité
 
-IncidentTrack intègre les mécanismes suivants :
-
-- Authentification par jetons JWT.
-- Signature HS256.
-- Expiration des jetons.
-- Hachage des mots de passe avec PBKDF2 et SHA-256.
-- Sel aléatoire et 600 000 itérations.
-- Contrôle des autorisations côté serveur.
-- Protection des endpoints selon les rôles.
+- Authentification par jetons JWT signés **HmacSha256**, valables **2 heures**.
+- Claims du jeton : identité, rôle, email et version du compte.
+- Hachage des mots de passe **PBKDF2 SHA-256**, sel aléatoire, **600 000 itérations**, jamais en clair.
+- Mot de passe de 12 à 128 caractères.
+- Contrôle des autorisations côté serveur, par rôle : citoyen, technicien, administrateur.
+- Création des comptes techniciens réservée à l'administrateur.
 - Limitation des tentatives d'authentification.
-- Filtrage des incidents par utilisateur.
-- Contrôle des transitions d'état.
-- Validation obligatoire des preuves de réparation.
-- Invalidation des sessions lors des changements de sécurité du compte.
+- Filtrage des incidents selon l'utilisateur connecté.
+- Contrôle des transitions d'état du cycle de vie.
+- Validation obligatoire des preuves photographiques avant résolution.
+- Invalidation des anciennes sessions lors d'un changement de mot de passe ou d'une désactivation de compte.
 
 ## 14. Scénario de démonstration
 
-1. Créer un compte citoyen.
-2. Créer un compte technicien depuis l'administration.
-3. Se connecter comme citoyen.
-4. Signaler un lampadaire en panne avec une photo.
-5. Se connecter comme administrateur.
-6. Valider et affecter le signalement au technicien.
-7. Se connecter comme technicien.
-8. Ajouter la photo avant réparation.
-9. Démarrer l'intervention.
-10. Ajouter la photo après réparation et un commentaire.
-11. Envoyer les preuves pour validation.
-12. Se connecter comme administrateur.
-13. Vérifier et accepter la réparation.
-14. Vérifier que l'incident est affiché comme Résolu.
+Exemple réalisé : **lampadaire en panne à Guéliz, Marrakech**.
+
+1. Créer le compte citoyen depuis l'application.
+2. Créer le compte technicien depuis l'espace administrateur.
+3. Se connecter comme citoyen et signaler le lampadaire, catégorie Éclairage public, avec photo.
+4. Se connecter comme administrateur, valider le signalement et l'affecter au technicien.
+5. Se connecter comme technicien, enregistrer la photo avant, passer l'incident **En cours**.
+6. Ajouter la photo après réparation et le commentaire, envoyer en **À valider**.
+7. Se reconnecter comme administrateur, vérifier les preuves et valider.
+8. Vérifier l'état **Résolu** et le bilan dans les statistiques.
 
 ## 15. Limites et perspectives
 
+- Démonstration locale : serveur et base sur la même machine, HTTP local.
 - Notifications internes, sans notifications push.
-- Carte GPS locale avec ouverture facultative d'OpenStreetMap.
-- Export PDF sans photos.
+- Carte GPS schématique locale, avec ouverture facultative d'OpenStreetMap après confirmation.
+- Export PDF sans les photos.
 - Liste et recherche limitées aux derniers incidents accessibles.
-- HTTPS et audit de sécurité nécessaires pour un déploiement public.
-- Possibilité d'évolution vers une base de données distante et un hébergement cloud.
+- Pour un déploiement public : HTTPS, hébergement du serveur, base distante et audit de sécurité nécessaires.
 
-## 16. Équipe de développement
+## 16. Équipe et répartition du travail
 
-Projet académique réalisé en équipe.
+Projet académique réalisé en équipe, encadré par **Dr. Mohamed EL GHAZOUANI**.
 
-| Étudiant | Contribution principale |
-|---|---|
-| Anouar Baoutoul | Android, API .NET, intégration et finalisation |
-| Adam Talibi | Gestion des incidents, interfaces et stockage SQLite |
-| Yassine Mguadda | Administration, interventions et statistiques |
+### Côté Android
+
+| Étudiant | Partie | Fichiers principaux |
+|---|---|---|
+| Adam Talibi | Incidents et carte | `Demo`, `ListeActivity`, `DetailIncidentActivity`, `ConnexionActivity`, `CarteIncidentsActivity` |
+| Yassine Mguadda | Gestion et interventions | `Ecran`, `AdministrationActivity`, `InterventionsActivity`, `NotificationsActivity`, `GestionTechniciens` |
+| Anouar Baoutoul | Socle, API et fonctions avancées | `MainActivity`, `SignalementActivity`, `IncidentApi`, `PhotoIncident`, `StatistiquesActivity`, `ExportIncidentsPdf` |
+
+### Côté serveur .NET
+
+| Étudiant | Partie | Fichiers |
+|---|---|---|
+| Adam Talibi | Base de données SQLite | `IncidentRepository.cs`, `IncidentRepository.Acces.cs`, `IncidentRepository.Statistiques.cs` |
+| Yassine Mguadda | États et interventions | `IncidentEtatEndpoints.cs`, `InterventionEndpoints.cs`, `FinalisationEndpoints.cs` |
+| Anouar Baoutoul | Socle et authentification | `Program.cs`, `AuthEndpoints.cs`, `AuthStore.cs`, `AuthStore.Gestion.cs`, `Incidents.Api.csproj` |
 
 ## 17. Documentation complémentaire
 
@@ -378,8 +388,6 @@ Projet académique réalisé en équipe.
 
 **IncidentTrack V3.0 — Projet académique**
 
-Android Java/XML · ASP.NET Core · SQLite · JWT
-
-Développé dans le cadre d'un projet d'ingénierie informatique.
+Android Java/XML · ASP.NET Core 10 · SQLite · JWT
 
 Application destinée à la démonstration académique et aux tests locaux, non prête pour une exploitation en production.
