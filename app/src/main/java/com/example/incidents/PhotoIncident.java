@@ -1,3 +1,6 @@
+/* Projet : Gestion des incidents | Responsable initial : Baoutoul Anouar */
+
+
 package com.example.incidents;
 
 import android.app.Activity;
