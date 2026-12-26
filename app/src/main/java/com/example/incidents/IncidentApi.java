@@ -20,15 +20,22 @@ final class IncidentApi {
         final String host, token, role;
         Session(String h,String t,String r){host=h;token=t;role=r;}
     }
-    static String role(){Session s=session;return s!=null&&s.host.equals(server)?s.role:null;}
-    static void deconnexion(){session=null;}
+    static String role(){Session s=session;return s!=null&&s.host.equals(server)?s.role:null;
+    }
+    static void deconnexion(){
+        session=null;
+    }
     static class HttpErreur extends IOException {
         final int statut;
-        HttpErreur(int s){super("Réponse HTTP "+s);statut=s;}
+        HttpErreur(int s){
+            super("Réponse HTTP "+s);statut=s;}
     }
 
-    IncidentApi() { this(server); }
-    IncidentApi(String adresse) { host=normaliser(adresse);urlApi = host + "/api/incidents"; }
+    IncidentApi() {
+        this(server); }
+    IncidentApi(String adresse) {
+        host=normaliser(adresse);urlApi = host + "/api/incidents";
+    }
 
     static void configurer(Context context) {
         String saved = context.getSharedPreferences("incidenttrack_server", Context.MODE_PRIVATE)
@@ -36,7 +43,9 @@ final class IncidentApi {
         try { server = normaliser(saved); }
         catch (IllegalArgumentException e) { server = DEFAULT_SERVER; }
     }
-    static String adresse() { return server; }
+    static String adresse() {
+        return server;
+    }
     static void enregistrer(Context context, String adresse) {
         String value = normaliser(adresse);
         context.getSharedPreferences("incidenttrack_server", Context.MODE_PRIVATE)
@@ -60,7 +69,8 @@ final class IncidentApi {
         }
     }
 
-    JSONArray lister() throws Exception { return new JSONArray(requete("", "GET", null)); }
+    JSONArray lister() throws Exception {
+        return new JSONArray(requete("", "GET", null)); }
     JSONObject lire(String id) throws Exception {
         return new JSONObject(requete("/" + android.net.Uri.encode(id), "GET", null));
     }
